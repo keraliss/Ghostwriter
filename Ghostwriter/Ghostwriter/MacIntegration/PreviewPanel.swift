@@ -196,15 +196,16 @@ private final class GhostTextCanvasView: NSView {
         guard let ctx = NSGraphicsContext.current?.cgContext, !text.isEmpty else { return }
 
         if isCompactPill {
-            let bgPath = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 6, yRadius: 6)
-            NSColor.windowBackgroundColor.withAlphaComponent(0.92).setFill()
+            let bgPath = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: min(8, bounds.height / 2), yRadius: min(8, bounds.height / 2))
+            NSColor.textBackgroundColor.withAlphaComponent(0.97).setFill()
             bgPath.fill()
-            NSColor.separatorColor.withAlphaComponent(0.45).setStroke()
+            NSColor.separatorColor.setStroke()
             bgPath.lineWidth = 1
             bgPath.stroke()
         }
 
-        let ghostColor = NSColor.secondaryLabelColor.withAlphaComponent(0.68)
+        // A bubble stands apart from the text already, so its words can be easy to read.
+        let ghostColor = isCompactPill ? NSColor.labelColor.withAlphaComponent(0.85) : NSColor.secondaryLabelColor.withAlphaComponent(0.68)
         let attrs: [NSAttributedString.Key: Any] = [
             .font: font,
             .foregroundColor: ghostColor

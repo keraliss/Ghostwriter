@@ -45,25 +45,38 @@ struct DashboardTests {
     /// Set GW_SNAPSHOTS (TEST_RUNNER_GW_SNAPSHOTS for xcodebuild) to a folder to keep the images.
     @Test("Every page draws in light and dark mode")
     func pagesDraw() async throws {
-        let controller = GhostwriterController(settings: makeStore(), writing: WritingStore(), usage: await sampleUsage())
+        let writing = WritingStore()
+        try await writing.add([
+            WritingSample(appBundleID: "dev.levity.desktop", text: "Can we move the call to Thursday? I need one more day for the numbers."),
+            WritingSample(appBundleID: "com.apple.TextEdit", text: "Looks great. Please make the title a little shorter and send it to the printer.")
+        ])
+        let controller = GhostwriterController(settings: makeStore(), writing: writing, usage: await sampleUsage())
         let dashboard = DashboardWindow(controller: controller)
         let window = try #require(dashboard.window)
         let view = try #require(window.contentView)
         dashboard.state.verifyModel("qwen")
         await wait(10) { !dashboard.state.checking }
+        if let size = ProcessInfo.processInfo.environment["GW_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), size.count == 2 {
+            window.setContentSize(NSSize(width: size[0], height: size[1]))
+        }
         window.orderFront(nil)
         defer { window.orderOut(nil) }
-        for mode in [NSAppearance.Name.aqua, .darkAqua] {
+        let store = controller.settings
+        defer { store.onboardingCompleted = false }
+        for (mode, page) in [NSAppearance.Name.aqua, .darkAqua].flatMap({ mode in ([nil] + DashboardPage.allCases).map { (mode, $0) } }) {
             window.appearance = NSAppearance(named: mode)
-            for page in DashboardPage.allCases {
-                dashboard.state.page = page
-                try await Task.sleep(nanoseconds: 250_000_000)
+            do {
+                // nil stands for Overview before setup. Paused, so the test never listens to the keyboard.
+                store.isPaused = true
+                store.onboardingCompleted = page != nil
+                dashboard.state.page = page ?? .overview
+                try await Task.sleep(nanoseconds: 300_000_000)
                 view.layoutSubtreeIfNeeded()
                 let image = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
                 view.cacheDisplay(in: view.bounds, to: image)
                 #expect(image.pixelsWide >= 780)
                 if let folder = ProcessInfo.processInfo.environment["GW_SNAPSHOTS"] {
-                    let name = "\(mode == .aqua ? "light" : "dark")-\(page).png"
+                    let name = "\(mode == .aqua ? "light" : "dark")-\(page.map { "\($0)" } ?? "setup").png"
                     try image.representation(using: .png, properties: [:])?
                         .write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
                 }
