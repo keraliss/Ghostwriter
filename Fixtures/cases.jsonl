@@ -1,0 +1,17 @@
+{"id":"p01","group":"send","split":"tune","prefix":"I will sen","candidate":"d the draft tomorrow.","action":"word","insert":"d"}
+{"id":"p02","group":"send","split":"tune","prefix":"I will send","candidate":" the draft tomorrow.","action":"word","insert":" the"}
+{"id":"p03","group":"send","split":"tune","prefix":"I will send the","candidate":" draft tomorrow.","action":"all","insert":" draft tomorrow."}
+{"id":"p04","group":"comma","split":"tune","prefix":"I will","candidate":" send, then","action":"word","insert":" send,"}
+{"id":"p05","group":"comma","split":"tune","prefix":"I will send","candidate":", then","action":"word","insert":", then"}
+{"id":"p06","group":"punct","split":"tune","prefix":"See you","candidate":" tomorrow.","action":"word","insert":" tomorrow."}
+{"id":"p07","group":"contraction","split":"tune","prefix":"We","candidate":" don't have time","action":"word","insert":" don't"}
+{"id":"p08","group":"hyphen","split":"tune","prefix":"This is a","candidate":" well-known issue","action":"word","insert":" well-known"}
+{"id":"p09","group":"combining","split":"tune","prefix":"Order a","candidate":" cafe\u0301 latte","action":"word","insert":" cafe\u0301"}
+{"id":"p10","group":"emoji","split":"tune","prefix":"Say hi","candidate":" \ud83d\udc4b\ud83c\udffd everyone","action":"word","insert":" \ud83d\udc4b\ud83c\udffd"}
+{"id":"p11","group":"bengali","split":"tune","prefix":"\u0986\u09ae\u09bf","candidate":" \u0986\u099c\u0995\u09c7 \u09ac\u09bf\u0995\u09c7\u09b2\u09c7 \u09af\u09be\u09ac","action":"word","insert":" \u0986\u099c\u0995\u09c7"}
+{"id":"p12","group":"punct_only","split":"heldout","prefix":"Done","candidate":"...","action":"word","insert":null}
+{"id":"p13","group":"control_char","split":"heldout","prefix":"Line one","candidate":"\u0007bad","action":"word","insert":null}
+{"id":"p17","group":"newline_stop","split":"heldout","prefix":"Line one","candidate":" ok\nnext","action":"word","insert":" ok"}
+{"id":"p14","group":"seven_word_cap","split":"heldout","prefix":"Count","candidate":" one two three four five six seven eight nine","action":"all","insert":" one two three four five six seven"}
+{"id":"p15","group":"bypass_idle","split":"heldout","prefix":"Idle text","candidate":"","action":"bypass","insert":null}
+{"id":"p16","group":"dismiss","split":"heldout","prefix":"No thanks","candidate":" I am good","action":"dismiss","insert":null}

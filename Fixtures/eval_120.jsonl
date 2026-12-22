@@ -1,0 +1,120 @@
+{"id": "m01", "group": "msg_draft", "split": "tune", "category": "natural_messages", "prefix": "I will sen", "target": "I will send the draft tomorrow."}
+{"id": "m02", "group": "msg_draft", "split": "tune", "category": "natural_messages", "prefix": "Please let me know if you", "target": "Please let me know if you need anything else."}
+{"id": "m03", "group": "msg_meet", "split": "tune", "category": "natural_messages", "prefix": "Can we meet tomo", "target": "Can we meet tomorrow morning at ten?"}
+{"id": "m04", "group": "msg_meet", "split": "tune", "category": "natural_messages", "prefix": "Thanks for the quick upda", "target": "Thanks for the quick update on this."}
+{"id": "m05", "group": "msg_review", "split": "tune", "category": "natural_messages", "prefix": "I just finished review", "target": "I just finished reviewing the pull request."}
+{"id": "m06", "group": "msg_review", "split": "tune", "category": "natural_messages", "prefix": "Let me take a quick lo", "target": "Let me take a quick look at the logs."}
+{"id": "m07", "group": "msg_sched", "split": "tune", "category": "natural_messages", "prefix": "Sorry for the late rep", "target": "Sorry for the late reply, I was in meetings."}
+{"id": "m08", "group": "msg_sched", "split": "tune", "category": "natural_messages", "prefix": "Does Friday afternoon wo", "target": "Does Friday afternoon work for you?"}
+{"id": "m09", "group": "msg_call", "split": "tune", "category": "natural_messages", "prefix": "I am running five min", "target": "I am running five minutes late for the call."}
+{"id": "m10", "group": "msg_call", "split": "tune", "category": "natural_messages", "prefix": "Could you share the li", "target": "Could you share the link to the document?"}
+{"id": "m11", "group": "msg_ack", "split": "tune", "category": "natural_messages", "prefix": "Sounds good, I will ta", "target": "Sounds good, I will take care of it today."}
+{"id": "m12", "group": "msg_ack", "split": "tune", "category": "natural_messages", "prefix": "Let me double check th", "target": "Let me double check the numbers before sending."}
+{"id": "m13", "group": "msg_help", "split": "tune", "category": "natural_messages", "prefix": "Happy to jump on a qu", "target": "Happy to jump on a quick call if helpful."}
+{"id": "m14", "group": "msg_help", "split": "tune", "category": "natural_messages", "prefix": "Just following up on m", "target": "Just following up on my earlier message."}
+{"id": "m15", "group": "msg_team", "split": "tune", "category": "natural_messages", "prefix": "We should probably wait un", "target": "We should probably wait until next week."}
+{"id": "m16", "group": "msg_team", "split": "tune", "category": "natural_messages", "prefix": "I have attached the lat", "target": "I have attached the latest version for review."}
+{"id": "m17", "group": "msg_plan", "split": "tune", "category": "natural_messages", "prefix": "Let us align on the ne", "target": "Let us align on the next steps tomorrow."}
+{"id": "m18", "group": "msg_plan", "split": "tune", "category": "natural_messages", "prefix": "That makes complete sen", "target": "That makes complete sense to me."}
+{"id": "m19", "group": "msg_fix", "split": "tune", "category": "natural_messages", "prefix": "I think we found the ro", "target": "I think we found the root cause of the issue."}
+{"id": "m20", "group": "msg_fix", "split": "tune", "category": "natural_messages", "prefix": "Can you verify whether th", "target": "Can you verify whether this works on your side?"}
+{"id": "m21", "group": "msg_note", "split": "tune", "category": "natural_messages", "prefix": "No rush at all, whene", "target": "No rush at all, whenever you have a moment."}
+{"id": "m22", "group": "msg_note", "split": "tune", "category": "natural_messages", "prefix": "Appreciate your help wi", "target": "Appreciate your help with this yesterday."}
+{"id": "m23", "group": "msg_doc", "split": "tune", "category": "natural_messages", "prefix": "I will update the docu", "target": "I will update the documentation this afternoon."}
+{"id": "m24", "group": "msg_doc", "split": "tune", "category": "natural_messages", "prefix": "Let me know once you ha", "target": "Let me know once you have had a chance to read it."}
+{"id": "m25", "group": "msg_ship", "split": "tune", "category": "natural_messages", "prefix": "Everything looks ready to", "target": "Everything looks ready to go for the release."}
+{"id": "m26", "group": "msg_ship", "split": "tune", "category": "natural_messages", "prefix": "We can revisit this aft", "target": "We can revisit this after the launch."}
+{"id": "m27", "group": "msg_bye", "split": "tune", "category": "natural_messages", "prefix": "Have a great weekend an", "target": "Have a great weekend and talk on Monday."}
+{"id": "m28", "group": "msg_ho_1", "split": "heldout", "category": "natural_messages", "prefix": "I will get back to yo", "target": "I will get back to you by end of day."}
+{"id": "m29", "group": "msg_ho_2", "split": "heldout", "category": "natural_messages", "prefix": "Could you please confirm th", "target": "Could you please confirm the final schedule?"}
+{"id": "m30", "group": "msg_ho_3", "split": "heldout", "category": "natural_messages", "prefix": "Thank you so much for yo", "target": "Thank you so much for your patience."}
+{"id": "m31", "group": "msg_ho_4", "split": "heldout", "category": "natural_messages", "prefix": "Let me know what you th", "target": "Let me know what you think about this approach."}
+{"id": "m32", "group": "msg_ho_5", "split": "heldout", "category": "natural_messages", "prefix": "I am wrapping up the fi", "target": "I am wrapping up the final edits right now."}
+{"id": "m33", "group": "msg_ho_6", "split": "heldout", "category": "natural_messages", "prefix": "Please feel free to rea", "target": "Please feel free to reach out anytime."}
+{"id": "m34", "group": "msg_ho_7", "split": "heldout", "category": "natural_messages", "prefix": "Just wanted to give you a", "target": "Just wanted to give you a quick heads up."}
+{"id": "m35", "group": "msg_ho_8", "split": "heldout", "category": "natural_messages", "prefix": "We noticed a small iss", "target": "We noticed a small issue during testing."}
+{"id": "m36", "group": "msg_ho_9", "split": "heldout", "category": "natural_messages", "prefix": "Can we push the meeting ba", "target": "Can we push the meeting back by thirty minutes?"}
+{"id": "m37", "group": "msg_ho_10", "split": "heldout", "category": "natural_messages", "prefix": "Looking forward to hearing fr", "target": "Looking forward to hearing from you soon."}
+{"id": "m38", "group": "msg_ho_11", "split": "heldout", "category": "natural_messages", "prefix": "I will send over the no", "target": "I will send over the notes right after."}
+{"id": "m39", "group": "msg_ho_12", "split": "heldout", "category": "natural_messages", "prefix": "That sounds like a solid", "target": "That sounds like a solid plan to me."}
+{"id": "m40", "group": "msg_ho_13", "split": "heldout", "category": "natural_messages", "prefix": "Let us catch up early ne", "target": "Let us catch up early next week."}
+{"id": "a01", "group": "ai_sum", "split": "tune", "category": "ai_prompts", "prefix": "Summarize the key takea", "target": "Summarize the key takeaways from this article."}
+{"id": "a02", "group": "ai_sum", "split": "tune", "category": "ai_prompts", "prefix": "Explain the difference betw", "target": "Explain the difference between these two approaches."}
+{"id": "a03", "group": "ai_code", "split": "tune", "category": "ai_prompts", "prefix": "Write a short Python scr", "target": "Write a short Python script to parse the CSV file."}
+{"id": "a04", "group": "ai_code", "split": "tune", "category": "ai_prompts", "prefix": "Refactor this function to", "target": "Refactor this function to reduce duplication."}
+{"id": "a05", "group": "ai_edit", "split": "tune", "category": "ai_prompts", "prefix": "Rewrite the paragraph bel", "target": "Rewrite the paragraph below to be more concise."}
+{"id": "a06", "group": "ai_edit", "split": "tune", "category": "ai_prompts", "prefix": "Make this email sound mo", "target": "Make this email sound more polite and direct."}
+{"id": "a07", "group": "ai_test", "split": "tune", "category": "ai_prompts", "prefix": "Generate unit tests cover", "target": "Generate unit tests covering the edge cases."}
+{"id": "a08", "group": "ai_test", "split": "tune", "category": "ai_prompts", "prefix": "What are the main trade", "target": "What are the main trade-offs of this design?"}
+{"id": "a09", "group": "ai_sql", "split": "tune", "category": "ai_prompts", "prefix": "Optimize this SQL query fo", "target": "Optimize this SQL query for large tables."}
+{"id": "a10", "group": "ai_dbg", "split": "tune", "category": "ai_prompts", "prefix": "Help me debug why this", "target": "Help me debug why this request times out."}
+{"id": "a11", "group": "ai_cmp", "split": "tune", "category": "ai_prompts", "prefix": "Compare the performance of", "target": "Compare the performance of both options."}
+{"id": "a12", "group": "ai_lst", "split": "tune", "category": "ai_prompts", "prefix": "Give me a bulleted list", "target": "Give me a bulleted list of the main risks."}
+{"id": "a13", "group": "ai_arch", "split": "tune", "category": "ai_prompts", "prefix": "Propose a simple architec", "target": "Propose a simple architecture for local caching."}
+{"id": "a14", "group": "ai_rev", "split": "tune", "category": "ai_prompts", "prefix": "Review this code for po", "target": "Review this code for potential memory leaks."}
+{"id": "a15", "group": "ai_doc", "split": "tune", "category": "ai_prompts", "prefix": "Draft a short release no", "target": "Draft a short release note for this change."}
+{"id": "a16", "group": "ai_err", "split": "tune", "category": "ai_prompts", "prefix": "Why does Swift 6 reject", "target": "Why does Swift 6 reject this actor capture?"}
+{"id": "a17", "group": "ai_cmd", "split": "tune", "category": "ai_prompts", "prefix": "Show me the terminal comm", "target": "Show me the terminal command to inspect symbols."}
+{"id": "a18", "group": "ai_chk", "split": "tune", "category": "ai_prompts", "prefix": "Check whether there are an", "target": "Check whether there are any missing edge cases."}
+{"id": "a19", "group": "ai_step", "split": "tune", "category": "ai_prompts", "prefix": "Walk me through the steps", "target": "Walk me through the steps to reproduce this."}
+{"id": "a20", "group": "ai_out", "split": "tune", "category": "ai_prompts", "prefix": "Return the result as va", "target": "Return the result as valid JSON only."}
+{"id": "a21", "group": "ai_ho_1", "split": "heldout", "category": "ai_prompts", "prefix": "Convert this markdown tab", "target": "Convert this markdown table into CSV format."}
+{"id": "a22", "group": "ai_ho_2", "split": "heldout", "category": "ai_prompts", "prefix": "Suggest three cleaner nam", "target": "Suggest three cleaner names for this module."}
+{"id": "a23", "group": "ai_ho_3", "split": "heldout", "category": "ai_prompts", "prefix": "Identify any race conditi", "target": "Identify any race conditions in this handler."}
+{"id": "a24", "group": "ai_ho_4", "split": "heldout", "category": "ai_prompts", "prefix": "Turn these rough notes in", "target": "Turn these rough notes into a clear checklist."}
+{"id": "a25", "group": "ai_ho_5", "split": "heldout", "category": "ai_prompts", "prefix": "Explain this error messag", "target": "Explain this error message in plain English."}
+{"id": "a26", "group": "ai_ho_6", "split": "heldout", "category": "ai_prompts", "prefix": "Keep the same meaning bu", "target": "Keep the same meaning but shorten by half."}
+{"id": "a27", "group": "ai_ho_7", "split": "heldout", "category": "ai_prompts", "prefix": "List the assumptions behi", "target": "List the assumptions behind this benchmark."}
+{"id": "a28", "group": "ai_ho_8", "split": "heldout", "category": "ai_prompts", "prefix": "How can I measure laten", "target": "How can I measure latency accurately on macOS?"}
+{"id": "a29", "group": "ai_ho_9", "split": "heldout", "category": "ai_prompts", "prefix": "Write a concise commit me", "target": "Write a concise commit message for this diff."}
+{"id": "a30", "group": "ai_ho_10", "split": "heldout", "category": "ai_prompts", "prefix": "Point out any security ri", "target": "Point out any security risks in this flow."}
+{"id": "d01", "group": "dic_1", "split": "tune", "category": "dictation_edits", "prefix": "We talked about the roadmap earlier, and now I want to add one more det", "target": "We talked about the roadmap earlier, and now I want to add one more detail."}
+{"id": "d02", "group": "dic_2", "split": "tune", "category": "dictation_edits", "prefix": "The meeting went well overall, though we still need to finalize the bud", "target": "The meeting went well overall, though we still need to finalize the budget."}
+{"id": "d03", "group": "dic_3", "split": "tune", "category": "dictation_edits", "prefix": "I dictated the first draft on my walk and just wanted to tighten the con", "target": "I dictated the first draft on my walk and just wanted to tighten the conclusion."}
+{"id": "d04", "group": "dic_4", "split": "tune", "category": "dictation_edits", "prefix": "Please ignore the earlier attachment because I forgot to include the sum", "target": "Please ignore the earlier attachment because I forgot to include the summary."}
+{"id": "d05", "group": "dic_5", "split": "tune", "category": "dictation_edits", "prefix": "After looking at the benchmark numbers, I think we should pick the sma", "target": "After looking at the benchmark numbers, I think we should pick the smaller model."}
+{"id": "d06", "group": "dic_6", "split": "tune", "category": "dictation_edits", "prefix": "The build succeeded locally, so the next step is to run the regression", "target": "The build succeeded locally, so the next step is to run the regression suite."}
+{"id": "d07", "group": "dic_7", "split": "tune", "category": "dictation_edits", "prefix": "I paused dictation for a second just to fix the spelling of that", "target": "I paused dictation for a second just to fix the spelling of that name."}
+{"id": "d08", "group": "dic_8", "split": "tune", "category": "dictation_edits", "prefix": "If the battery impact stays low, we can keep it running in the back", "target": "If the battery impact stays low, we can keep it running in the background."}
+{"id": "d09", "group": "dic_9", "split": "tune", "category": "dictation_edits", "prefix": "Everything is stored locally on disk, so nothing ever leaves the mac", "target": "Everything is stored locally on disk, so nothing ever leaves the machine."}
+{"id": "d10", "group": "dic_10", "split": "tune", "category": "dictation_edits", "prefix": "We should keep the fallback path simple in case an app changes its", "target": "We should keep the fallback path simple in case an app changes its layout."}
+{"id": "d11", "group": "dic_11", "split": "tune", "category": "dictation_edits", "prefix": "Before we merge the branch, let us double check the signing and ver", "target": "Before we merge the branch, let us double check the signing and verification."}
+{"id": "d12", "group": "dic_12", "split": "tune", "category": "dictation_edits", "prefix": "Let me add a quick note at the bottom so nobody misses the dead", "target": "Let me add a quick note at the bottom so nobody misses the deadline."}
+{"id": "d13", "group": "dic_13", "split": "tune", "category": "dictation_edits", "prefix": "Once the tests are green, I will package the release and install it", "target": "Once the tests are green, I will package the release and install it locally."}
+{"id": "d14", "group": "dic_ho_1", "split": "heldout", "category": "dictation_edits", "prefix": "I finished speaking the outline and now I am adding the exact num", "target": "I finished speaking the outline and now I am adding the exact numbers."}
+{"id": "d15", "group": "dic_ho_2", "split": "heldout", "category": "dictation_edits", "prefix": "Thanks for catching that typo, I just updated the second parag", "target": "Thanks for catching that typo, I just updated the second paragraph."}
+{"id": "d16", "group": "dic_ho_3", "split": "heldout", "category": "dictation_edits", "prefix": "If anything breaks during the trial, we can roll back in less than a", "target": "If anything breaks during the trial, we can roll back in less than a minute."}
+{"id": "d17", "group": "dic_ho_4", "split": "heldout", "category": "dictation_edits", "prefix": "The audio transcript missed the last phrase, so I will type the res", "target": "The audio transcript missed the last phrase, so I will type the rest."}
+{"id": "d18", "group": "dic_ho_5", "split": "heldout", "category": "dictation_edits", "prefix": "Let us make sure the overlay disappears immediately whenever focus cha", "target": "Let us make sure the overlay disappears immediately whenever focus changes."}
+{"id": "d19", "group": "dic_ho_6", "split": "heldout", "category": "dictation_edits", "prefix": "We tested both models on the same prompts and compared their median lat", "target": "We tested both models on the same prompts and compared their median latency."}
+{"id": "d20", "group": "dic_ho_7", "split": "heldout", "category": "dictation_edits", "prefix": "After switching back to the editor, press Tab once to accept the next", "target": "After switching back to the editor, press Tab once to accept the next word."}
+{"id": "c01", "group": "con_1", "split": "tune", "category": "contractions_names", "prefix": "I don'", "target": "I don't think we need to change that."}
+{"id": "c02", "group": "con_2", "split": "tune", "category": "contractions_names", "prefix": "It won'", "target": "It won't take more than five minutes."}
+{"id": "c03", "group": "con_3", "split": "tune", "category": "contractions_names", "prefix": "We shouldn'", "target": "We shouldn't ship this without tests."}
+{"id": "c04", "group": "con_4", "split": "tune", "category": "contractions_names", "prefix": "That's a well-", "target": "That's a well-known limitation on macOS."}
+{"id": "c05", "group": "con_5", "split": "tune", "category": "contractions_names", "prefix": "Let's keep it up-", "target": "Let's keep it up-to-date every week."}
+{"id": "c06", "group": "con_6", "split": "tune", "category": "contractions_names", "prefix": "You'll probably want to", "target": "You'll probably want to restart the app."}
+{"id": "c07", "group": "con_7", "split": "tune", "category": "contractions_names", "prefix": "They're already working on", "target": "They're already working on the fix."}
+{"id": "c08", "group": "con_8", "split": "tune", "category": "contractions_names", "prefix": "It's been a long-", "target": "It's been a long-running discussion."}
+{"id": "c09", "group": "con_9", "split": "tune", "category": "contractions_names", "prefix": "I've been meaning to", "target": "I've been meaning to follow up on this."}
+{"id": "c10", "group": "con_10", "split": "tune", "category": "contractions_names", "prefix": "We can't reproduce it", "target": "We can't reproduce it in Debug mode."}
+{"id": "c11", "group": "con_ho_1", "split": "heldout", "category": "contractions_names", "prefix": "Isn't it better to", "target": "Isn't it better to keep it local?"}
+{"id": "c12", "group": "con_ho_2", "split": "heldout", "category": "contractions_names", "prefix": "We'd love to hear", "target": "We'd love to hear your feedback."}
+{"id": "c13", "group": "con_ho_3", "split": "heldout", "category": "contractions_names", "prefix": "Use a non-", "target": "Use a non-activating panel for previews."}
+{"id": "c14", "group": "con_ho_4", "split": "heldout", "category": "contractions_names", "prefix": "They haven't replied to", "target": "They haven't replied to the thread yet."}
+{"id": "c15", "group": "con_ho_5", "split": "heldout", "category": "contractions_names", "prefix": "He'll send the real-", "target": "He'll send the real-time report soon."}
+{"id": "b01", "group": "bn_1", "split": "tune", "category": "bengali_mixed", "prefix": "Ami ajke bike", "target": "Ami ajke bikele dekha korbo."}
+{"id": "b02", "group": "bn_2", "split": "tune", "category": "bengali_mixed", "prefix": "Tumi ki kal sok", "target": "Tumi ki kal sokale free acho?"}
+{"id": "b03", "group": "bn_3", "split": "tune", "category": "bengali_mixed", "prefix": "Eta khub sund", "target": "Eta khub sundor hoyeche."}
+{"id": "b04", "group": "bn_4", "split": "tune", "category": "bengali_mixed", "prefix": "Amra next week e", "target": "Amra next week e meeting ta korbo."}
+{"id": "b05", "group": "bn_5", "split": "tune", "category": "bengali_mixed", "prefix": "Please message ta check", "target": "Please message ta check kore janio."}
+{"id": "b06", "group": "bn_6", "split": "tune", "category": "bengali_mixed", "prefix": "আমি আজকে বিকে", "target": "আমি আজকে বিকেলে দেখা করব।"}
+{"id": "b07", "group": "bn_7", "split": "tune", "category": "bengali_mixed", "prefix": "তুমি কি কাল সকা", "target": "তুমি কি কাল সকালে ফ্রি আছো?"}
+{"id": "b08", "group": "bn_8", "split": "tune", "category": "bengali_mixed", "prefix": "এই কাজটা শেষ ক", "target": "এই কাজটা শেষ করে জানাবো।"}
+{"id": "b09", "group": "bn_9", "split": "tune", "category": "bengali_mixed", "prefix": "Kal rate update ta", "target": "Kal rate update ta pathiye debo."}
+{"id": "b10", "group": "bn_10", "split": "tune", "category": "bengali_mixed", "prefix": "Aro kichu lagle bol", "target": "Aro kichu lagle bolo amake."}
+{"id": "b11", "group": "bn_ho_1", "split": "heldout", "category": "bengali_mixed", "prefix": "Ami ekhon ektu byas", "target": "Ami ekhon ektu byasto achi."}
+{"id": "b12", "group": "bn_ho_2", "split": "heldout", "category": "bengali_mixed", "prefix": "Pore abar kotha", "target": "Pore abar kotha hobe."}
+{"id": "b13", "group": "bn_ho_3", "split": "heldout", "category": "bengali_mixed", "prefix": "আমরা কাল দুপুরে এক", "target": "আমরা কাল দুপুরে একসাথে খাব।"}
+{"id": "b14", "group": "bn_ho_4", "split": "heldout", "category": "bengali_mixed", "prefix": "Draft ta ready hoye", "target": "Draft ta ready hoye geche."}
+{"id": "b15", "group": "bn_ho_5", "split": "heldout", "category": "bengali_mixed", "prefix": "Thik ache, ami che", "target": "Thik ache, ami check korchi."}

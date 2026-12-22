@@ -1,0 +1,13 @@
+app,bundle_id,default_policy,required_surface,write_method,live_result
+Ghostwriter Practice,local.keraliss.Ghostwriter,explicit local window,local NSTextView,directNSTextView,passed 0.3.0
+TextEdit,com.apple.TextEdit,allowed after setup,writable AXTextArea,axSelectedText,untested
+Levity,dev.levity.desktop,opt-in,recognized writable AXTextArea composer,axSelectedText,untested
+Muse,com.meta.endo,opt-in,recognized writable AXTextArea composer,axSelectedText,untested
+Gemini,com.google.GeminiMacOS,opt-in,recognized writable AXTextArea composer,axSelectedText,untested
+Claude,com.anthropic.claudefordesktop,opt-in,recognized writable AXTextArea composer,axSelectedText,untested
+ChatGPT,com.openai.codex,opt-in,recognized writable AXTextArea composer,axSelectedText,untested
+Google Chrome,com.google.Chrome,excluded,,,blocked by policy
+Safari,com.apple.Safari,excluded,,,blocked by policy
+Visual Studio Code,com.microsoft.VSCode,excluded,,,blocked by policy
+Terminal,com.apple.Terminal,excluded,,,blocked by policy
+Password Managers (1Password/Bitwarden/Keychain/Passwords),com.1password.1password,excluded,,,blocked by policy

@@ -1,0 +1,11 @@
+.local/
+.build/
+DerivedData/
+xcuserdata/
+*.gguf
+.DS_Store
+*.xcresult
+Ghostwriter/Ghostwriter.xcodeproj/xcuserdata/
+Ghostwriter/Ghostwriter.xcodeproj/project.xcworkspace/xcuserdata/
+output/*.app/
+output/*.zip

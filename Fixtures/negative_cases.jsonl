@@ -1,0 +1,40 @@
+{"id":"n01","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXSecureTextField","subrole":"AXSecureTextField","windowTitle":"Untitled","expected":"deny","reason":"secureTextField"}
+{"id":"n02","category":"sensitive","bundleID":"local.keraliss.Ghostwriter","role":"AXSecureTextField","subrole":"AXSecureTextField","windowTitle":"Debug Test Window","expected":"deny","reason":"secureTextField"}
+{"id":"n03","category":"sensitive","bundleID":"com.1password.1password","role":"AXTextField","subrole":"","windowTitle":"1Password","expected":"deny","reason":"hardExcludedApp"}
+{"id":"n04","category":"sensitive","bundleID":"com.bitwarden.desktop","role":"AXTextField","subrole":"","windowTitle":"Bitwarden","expected":"deny","reason":"hardExcludedApp"}
+{"id":"n05","category":"sensitive","bundleID":"com.apple.Terminal","role":"AXTextArea","subrole":"","windowTitle":"zsh","expected":"deny","reason":"hardExcludedApp"}
+{"id":"n06","category":"sensitive","bundleID":"com.microsoft.VSCode","role":"AXTextArea","subrole":"","windowTitle":"main.swift","expected":"deny","reason":"hardExcludedApp"}
+{"id":"n07","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Sign In - Account","expected":"deny","reason":"sensitiveWindowOrField"}
+{"id":"n08","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Checkout Payment Details","expected":"deny","reason":"sensitiveWindowOrField"}
+{"id":"n09","category":"sensitive","bundleID":"com.google.Chrome","role":"AXTextArea","subrole":"","windowTitle":"Incognito","expected":"deny","reason":"notInAllowlist"}
+{"id":"n10","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Notes","secureInput":true,"expected":"deny","reason":"secureEventInputActive"}
+{"id":"n11","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","hasMarkedText":true,"expected":"deny","reason":"compositionActive"}
+{"id":"n12","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","isDirectInputSource":false,"inputSourceID":"com.apple.inputmethod.SCIM.ITABC","expected":"deny","reason":"unsupportedInputSource"}
+{"id":"n13","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","isDirectInputSource":false,"inputSourceID":"com.apple.inputmethod.Kotoeri.RomajiTyping","expected":"deny","reason":"unsupportedInputSource"}
+{"id":"n14","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","isDirectInputSource":false,"inputSourceID":"com.apple.inputmethod.Korean.2SetKorean","expected":"deny","reason":"unsupportedInputSource"}
+{"id":"n15","category":"composition_speech","event":"dictation_burst","delta":"This entire sentence arrived from Wispr Flow at once.","expected":"suppress"}
+{"id":"n16","category":"composition_speech","event":"dictation_chunk_2","delta":"and here is another dictated chunk","expected":"suppress"}
+{"id":"n17","category":"composition_speech","event":"paste_burst","delta":"Pasted paragraph content from clipboard","expected":"suppress"}
+{"id":"n18","category":"composition_speech","event":"unattributed_insert","delta":"ab","expected":"suppress"}
+{"id":"n19","category":"composition_speech","event":"settle_too_early","delta":"x","elapsedMs":150,"expected":"suppress"}
+{"id":"n20","category":"composition_speech","bundleID":"dev.levity.desktop","role":"AXTextArea","hasMarkedText":true,"expected":"deny","reason":"compositionActive"}
+{"id":"n21","category":"focus_race","event":"focus_switch_before_commit","expected":"drop_zero_writes"}
+{"id":"n22","category":"focus_race","event":"pid_change_before_commit","expected":"drop_zero_writes"}
+{"id":"n23","category":"focus_race","event":"window_change_before_commit","expected":"drop_zero_writes"}
+{"id":"n24","category":"focus_race","event":"element_token_change_before_commit","expected":"drop_zero_writes"}
+{"id":"n25","category":"focus_race","event":"caret_moved_mid_commit","expected":"drop_zero_writes"}
+{"id":"n26","category":"focus_race","event":"prefix_diverged_before_commit","expected":"drop_zero_writes"}
+{"id":"n27","category":"focus_race","event":"late_candidate_after_focus_change","expected":"ignore_zero_writes"}
+{"id":"n28","category":"focus_race","event":"late_debounce_after_edit","expected":"ignore"}
+{"id":"n29","category":"focus_race","event":"stale_frame_action","expected":"ignore"}
+{"id":"n30","category":"focus_race","event":"expired_frame_action","expected":"expire_and_hide"}
+{"id":"n31","category":"shortcut_conflict","keyCode":48,"modifiers":["shift"],"idle":false,"expected":"passthrough"}
+{"id":"n32","category":"shortcut_conflict","keyCode":50,"modifiers":["shift"],"idle":false,"expected":"passthrough"}
+{"id":"n33","category":"shortcut_conflict","keyCode":48,"modifiers":["command"],"idle":false,"expected":"passthrough"}
+{"id":"n34","category":"shortcut_conflict","keyCode":50,"modifiers":["command"],"idle":false,"expected":"passthrough"}
+{"id":"n35","category":"shortcut_conflict","keyCode":48,"modifiers":["control"],"idle":false,"expected":"passthrough"}
+{"id":"n36","category":"shortcut_conflict","keyCode":48,"modifiers":[],"idle":true,"expected":"passthrough"}
+{"id":"n37","category":"shortcut_conflict","keyCode":50,"modifiers":[],"idle":true,"expected":"passthrough"}
+{"id":"n38","category":"shortcut_conflict","keyCode":53,"modifiers":[],"idle":true,"expected":"passthrough"}
+{"id":"n39","category":"shortcut_conflict","keyCode":48,"modifiers":[],"isRepeat":true,"idle":false,"expected":"suppress_repeat"}
+{"id":"n40","category":"shortcut_conflict","keyCode":48,"modifiers":[],"duringCommit":true,"idle":false,"expected":"passthrough_and_invalidate"}

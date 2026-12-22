@@ -1,0 +1,7 @@
+{
+  "file": "Qwen3-0.6B-Base-Q4_K_M.gguf",
+  "id": "qwen",
+  "repo": "ss-lab/Qwen3-0.6B-Base-GGUF",
+  "revision": "7c8cf480b5034b433a853862ef7ac314d971228b",
+  "sha256": "cf1f5c4553bfad44e6b8e0f6ed87d2a1d9ddfa16002f814615597db7cdce612a"
+}

@@ -1,0 +1,136 @@
+name: Ghostwriter
+options:
+  bundleIdPrefix: local.keraliss
+  deploymentTarget:
+    macOS: "14.4"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: YES
+    MACOSX_DEPLOYMENT_TARGET: "14.4"
+    SWIFT_VERSION: "6.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  CompletionCore:
+    type: library.static
+    platform: macOS
+    sources: [../Packages/CompletionCore/Sources/CompletionCore]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+  InferenceService:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: InferenceService
+        excludes:
+          - Info.plist
+          - InferenceService.entitlements
+      - path: Shared/InferenceProtocol.swift
+      - path: ../Config/qwen.lock.json
+        buildPhase: resources
+      - path: ../Config/gemma.lock.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.keraliss.Ghostwriter.InferenceService
+        PRODUCT_NAME: InferenceService
+        INFOPLIST_FILE: InferenceService/Info.plist
+        CODE_SIGN_ENTITLEMENTS: InferenceService/InferenceService.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: InferenceService/InferenceService-Bridging-Header.h
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        GW_ROOT: $(SRCROOT)/..
+        HEADER_SEARCH_PATHS:
+          - $(inherited)
+          - $(GW_ROOT)/.local/src/llama.cpp/include
+          - $(GW_ROOT)/.local/src/llama.cpp/ggml/include
+        LIBRARY_SEARCH_PATHS:
+          - $(inherited)
+          - $(GW_ROOT)/.local/build/llama
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -lGWInference
+          - -lc++
+          - -ObjC
+    dependencies:
+      - sdk: Foundation.framework
+      - sdk: Accelerate.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+
+  Ghostwriter:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../Config/qwen.lock.json
+        buildPhase: resources
+      - path: ../Config/gemma.lock.json
+        buildPhase: resources
+      - path: Ghostwriter
+        excludes:
+          - Info.plist
+          - Ghostwriter.entitlements
+      - path: Shared/InferenceProtocol.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.keraliss.Ghostwriter
+        PRODUCT_NAME: Ghostwriter
+        INFOPLIST_FILE: Ghostwriter/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Ghostwriter/Ghostwriter.entitlements
+        LD_RUNPATH_SEARCH_PATHS:
+          - $(inherited)
+          - "@executable_path/../Frameworks"
+    dependencies:
+      - target: CompletionCore
+      - target: InferenceService
+        embed: true
+      - sdk: AppKit.framework
+      - sdk: ApplicationServices.framework
+      - sdk: Carbon.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreText.framework
+      - sdk: ServiceManagement.framework
+
+  GhostwriterTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: GhostwriterTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.keraliss.GhostwriterTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ghostwriter.app/Contents/MacOS/Ghostwriter"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: Ghostwriter
+      - target: CompletionCore
+
+schemes:
+  Ghostwriter:
+    build:
+      targets:
+        InferenceService: all
+        Ghostwriter: all
+        GhostwriterTests: [test]
+    run:
+      config: Debug
+      executable: Ghostwriter
+    test:
+      config: Debug
+      targets:
+        - GhostwriterTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

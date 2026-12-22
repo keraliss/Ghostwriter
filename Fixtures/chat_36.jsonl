@@ -1,0 +1,36 @@
+{"id": "c01", "group": "chat_1", "split": "heldout", "category": "chat", "prefix": "can you", "target": "can you check why the login page is so slow on my phone?"}
+{"id": "c02", "group": "chat_2", "split": "heldout", "category": "chat", "prefix": "i think", "target": "i think we should ship this today and fix the rest tomorrow."}
+{"id": "c03", "group": "chat_3", "split": "heldout", "category": "chat", "prefix": "the button", "target": "the button is too close to the edge, can you move it a bit?"}
+{"id": "c04", "group": "chat_4", "split": "heldout", "category": "chat", "prefix": "okay that", "target": "okay that works now, but the colours look wrong in dark mode."}
+{"id": "c05", "group": "chat_5", "split": "heldout", "category": "chat", "prefix": "please run", "target": "please run all the tests again before you push anything."}
+{"id": "c06", "group": "chat_6", "split": "heldout", "category": "chat", "prefix": "what is", "target": "what is the difference between the two branches?"}
+{"id": "c07", "group": "chat_7", "split": "heldout", "category": "chat", "prefix": "i don't", "target": "i don't like how the menu looks, make it simpler."}
+{"id": "c08", "group": "chat_8", "split": "heldout", "category": "chat", "prefix": "can you", "target": "can you explain what went wrong and how you fixed it?"}
+{"id": "c09", "group": "chat_9", "split": "heldout", "category": "chat", "prefix": "hey, did", "target": "hey, did you get a chance to look at my pull request?"}
+{"id": "c10", "group": "chat_10", "split": "heldout", "category": "chat", "prefix": "let's keep", "target": "let's keep the old design for now and come back to it later."}
+{"id": "c11", "group": "chat_11", "split": "heldout", "category": "chat", "prefix": "it says", "target": "it says the file is missing, but i can see it in the folder."}
+{"id": "c12", "group": "chat_12", "split": "heldout", "category": "chat", "prefix": "remove the", "target": "remove the second screen, nobody is going to use it."}
+{"id": "c13", "group": "chat_13", "split": "heldout", "category": "chat", "prefix": "how long", "target": "how long will it take to download the new model?"}
+{"id": "c14", "group": "chat_14", "split": "heldout", "category": "chat", "prefix": "the text", "target": "the text is too small to read, please make it bigger."}
+{"id": "c15", "group": "chat_15", "split": "heldout", "category": "chat", "prefix": "i have", "target": "i have a meeting in ten minutes, so let me know quickly."}
+{"id": "c16", "group": "chat_16", "split": "heldout", "category": "chat", "prefix": "thanks, that", "target": "thanks, that looks great. can you also update the docs?"}
+{"id": "c17", "group": "chat_17", "split": "heldout", "category": "chat", "prefix": "are you", "target": "are you sure this is safe to run on my computer?"}
+{"id": "c18", "group": "chat_18", "split": "heldout", "category": "chat", "prefix": "the app", "target": "the app closes by itself when i open the settings."}
+{"id": "c19", "group": "chat_19", "split": "heldout", "category": "chat", "prefix": "can we", "target": "can we add a way to export everything as a pdf?"}
+{"id": "c20", "group": "chat_20", "split": "heldout", "category": "chat", "prefix": "i will", "target": "i will test it tonight and tell you what i find."}
+{"id": "c21", "group": "chat_21", "split": "heldout", "category": "chat", "prefix": "write a", "target": "write a short summary of what changed since yesterday."}
+{"id": "c22", "group": "chat_22", "split": "heldout", "category": "chat", "prefix": "it was", "target": "it was working fine last week, so something must have changed."}
+{"id": "c23", "group": "chat_23", "split": "heldout", "category": "chat", "prefix": "don't delete", "target": "don't delete anything without asking me first."}
+{"id": "c24", "group": "chat_24", "split": "heldout", "category": "chat", "prefix": "we need", "target": "we need a better name for this feature, any ideas?"}
+{"id": "c25", "group": "chat_25", "split": "heldout", "category": "chat", "prefix": "the price", "target": "the price is wrong for users outside of europe."}
+{"id": "c26", "group": "chat_26", "split": "heldout", "category": "chat", "prefix": "could you", "target": "could you send me the link to the latest version?"}
+{"id": "c27", "group": "chat_27", "split": "heldout", "category": "chat", "prefix": "i want", "target": "i want the user to be able to undo this at any time."}
+{"id": "c28", "group": "chat_28", "split": "heldout", "category": "chat", "prefix": "why does", "target": "why does it ask for my password every single time?"}
+{"id": "c29", "group": "chat_29", "split": "heldout", "category": "chat", "prefix": "first find", "target": "first find the problem, then tell me what you want to do."}
+{"id": "c30", "group": "chat_30", "split": "heldout", "category": "chat", "prefix": "the search", "target": "the search is not finding anything that has a space in it."}
+{"id": "c31", "group": "chat_31", "split": "heldout", "category": "chat", "prefix": "sorry, i", "target": "sorry, i meant the other page, not this one."}
+{"id": "c32", "group": "chat_32", "split": "heldout", "category": "chat", "prefix": "is there", "target": "is there a way to make this faster without using more memory?"}
+{"id": "c33", "group": "chat_33", "split": "heldout", "category": "chat", "prefix": "we already", "target": "we already talked about this, please check the notes."}
+{"id": "c34", "group": "chat_34", "split": "heldout", "category": "chat", "prefix": "the last", "target": "the last update broke the notifications on my machine."}
+{"id": "c35", "group": "chat_35", "split": "heldout", "category": "chat", "prefix": "make it", "target": "make it work offline too, because the train has no internet."}
+{"id": "c36", "group": "chat_36", "split": "heldout", "category": "chat", "prefix": "i am", "target": "i am not happy with the result, let's try a different approach."}
