@@ -18,78 +18,32 @@ struct GeneralSettingsTab: View {
     }
 
     var body: some View {
-        Form {
-            Section("Startup") {
-                Toggle("Open Ghostwriter when I log in", isOn: Binding(
-                    get: { settings.launchAtLogin },
-                    set: { settings.setLaunchAtLogin($0) }
-                ))
+        Page(title: "Settings", subtitle: "Startup, suggestion style and the local model.") {
+            Panel(title: "Startup") {
+                SwitchRow(title: "Open Ghostwriter when I log in", detail: "It starts quietly in the menu bar.",
+                          isOn: Binding(get: { settings.launchAtLogin }, set: { settings.setLaunchAtLogin($0) }))
                 if let error = settings.launchAtLoginError {
-                    Text("macOS could not change this: \(error)").font(.callout).foregroundStyle(.red)
+                    Hairline()
+                    Note("macOS could not change this: \(error)", color: Theme.bad).frame(maxWidth: .infinity, alignment: .leading).padding(18)
                 }
             }
-
-            Section("Suggestions") {
-                Stepper(value: $settings.maxWords, in: 1...7) {
-                    LabeledContent("Longest suggestion", value: settings.maxWords == 1 ? "1 word" : "\(settings.maxWords) words")
-                }
-                Stepper(value: $settings.debounceMs, in: 15...150, step: 5) {
-                    LabeledContent("Wait after typing", value: "\(settings.debounceMs) ms")
-                }
-                Slider(value: $settings.confidenceThreshold, in: 0.0...0.8, step: 0.05) {
-                    Text("How sure it must be")
-                } minimumValueLabel: {
-                    Text("Show more").font(.callout).foregroundStyle(.secondary)
-                } maximumValueLabel: {
-                    Text("Only sure").font(.callout).foregroundStyle(.secondary)
-                }
-            }
-
-            Section {
-                Toggle("Offer to fix a misspelled word", isOn: $settings.fixesTypos)
+            suggestions
+            Panel(title: "Corrections") {
+                SwitchRow(title: "Offer to fix a misspelled word",
+                          detail: "The correction appears below the word. \(SettingsStore.keyPhrase(for: settings.wordAcceptKeyCode)) accepts it. Esc leaves the word alone from then on.",
+                          isOn: $settings.fixesTypos)
                 if !settings.ignoredWords.isEmpty {
-                    LabeledContent("Words left alone", value: settings.ignoredWords.sorted().joined(separator: ", "))
-                    Button("Check These Words Again") { settings.ignoredWords = [] }
-                }
-            } header: {
-                Text("Corrections")
-            } footer: {
-                Text("The correction appears below the word. \(SettingsStore.keyPhrase(for: settings.wordAcceptKeyCode)) accepts it. Esc leaves the word alone from then on.")
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-
-            Section("Local model") {
-                Picker("Model", selection: $settings.selectedModelID) {
-                    ForEach(DashboardState.models, id: \.id) { model in
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(model.name)
-                            Text(model.detail).font(.callout).foregroundStyle(.secondary)
-                        }.tag(model.id)
+                    Hairline()
+                    Row(title: "Words left alone", detail: settings.ignoredWords.sorted().joined(separator: ", ")) {
+                        Button("Check These Again") { settings.ignoredWords = [] }.buttonStyle(.quiet)
                     }
                 }
-                .pickerStyle(.radioGroup)
-                .onChange(of: settings.selectedModelID) { _, id in
-                    importMessage = ""
-                    dashboard.verifyModel(id)
-                }
-                HStack(spacing: 12) {
-                    Image(systemName: dashboard.verified ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                        .font(.title2)
-                        .foregroundStyle(dashboard.verified ? .green : dashboard.checking ? Color.secondary : .orange)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(dashboard.modelState)
-                        Text(settings.selectedModelID == "gemma" ? "gemma-4-E2B-Q4_K_M.gguf, 3.4 GB" : "Qwen3-0.6B-Base-Q4_K_M.gguf, 378 MB").font(.callout).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button(dashboard.verified ? "Replace…" : "Choose File…") { importModel() }.disabled(importing)
-                }
-                if !importMessage.isEmpty {
-                    Text(importMessage).font(.callout).foregroundStyle(.secondary)
-                }
             }
-
-            Section {
-                Button("Restore Default Settings…") { confirmingReset = true }
+            model
+            HStack {
+                Note("Saved phrases and learned writing stay when you restore the defaults.")
+                Spacer()
+                Button("Restore Defaults…") { confirmingReset = true }.buttonStyle(.quiet)
                     .confirmationDialog("Restore all default settings?", isPresented: $confirmingReset) {
                         Button("Restore Defaults") { settings.restoreDefaults() }
                     } message: {
@@ -97,8 +51,60 @@ struct GeneralSettingsTab: View {
                     }
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
+    }
+
+    private var suggestions: some View {
+        Panel(title: "Suggestions") {
+            Row(title: "Longest suggestion") {
+                StepControl(label: "Longest suggestion", text: settings.maxWords == 1 ? "1 word" : "\(settings.maxWords) words",
+                            value: $settings.maxWords, range: 1...7)
+            }
+            Hairline()
+            Row(title: "Wait after typing", detail: "Raise this if suggestions feel hurried.") {
+                HStack(spacing: 12) {
+                    Slider(value: Binding(get: { Double(settings.debounceMs) }, set: { settings.debounceMs = Int($0 / 5) * 5 }), in: 15...150)
+                        .labelsHidden().frame(width: 170).accessibilityLabel("Wait after typing")
+                    Text("\(settings.debounceMs) ms").font(.system(size: 12)).monospacedDigit().foregroundStyle(Theme.soft).frame(width: 48, alignment: .trailing)
+                }
+            }
+            Hairline()
+            Row(title: "How sure it must be", detail: "Further right shows fewer, safer suggestions.") {
+                HStack(spacing: 12) {
+                    Slider(value: $settings.confidenceThreshold, in: 0.0...0.8).labelsHidden().frame(width: 170)
+                        .accessibilityLabel("How sure it must be")
+                    Text(settings.confidenceThreshold < 0.05 ? "Any" : "\(Int(settings.confidenceThreshold * 100))%")
+                        .font(.system(size: 12)).monospacedDigit().foregroundStyle(Theme.soft).frame(width: 48, alignment: .trailing)
+                }
+            }
+        }
+    }
+
+    private var model: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Local model").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 12) {
+                ForEach(DashboardState.models, id: \.id) { model in
+                    ModelCard(name: model.name, detail: model.detail, memory: model.memory, selected: settings.selectedModelID == model.id) {
+                        settings.selectedModelID = model.id
+                    }
+                }
+            }
+            .onChange(of: settings.selectedModelID) { _, id in
+                importMessage = ""
+                dashboard.verifyModel(id)
+            }
+            HStack(spacing: 12) {
+                Image(systemName: dashboard.verified ? "checkmark.seal.fill" : dashboard.checking ? "hourglass" : "exclamationmark.triangle.fill")
+                    .font(.system(size: 17)).frame(width: 22)
+                    .foregroundStyle(dashboard.verified ? Theme.good : dashboard.checking ? Theme.soft : Theme.warn).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(dashboard.modelState).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
+                    Note(settings.selectedModelID == "gemma" ? "gemma-4-E2B-Q4_K_M.gguf, 3.4 GB" : "Qwen3-0.6B-Base-Q4_K_M.gguf, 378 MB")
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                Button(dashboard.verified ? "Replace…" : "Choose File…") { importModel() }.buttonStyle(.quiet).disabled(importing)
+            }.padding(.horizontal, 18).padding(.vertical, 12).surface()
+            if !importMessage.isEmpty { Note(importMessage) }
+        }
     }
 
     private func importModel() {
@@ -129,6 +135,44 @@ struct GeneralSettingsTab: View {
     }
 }
 
+/// Memory is what separates the models, so it is drawn against what this Mac has.
+private struct ModelCard: View {
+    let name: String
+    let detail: String
+    let memory: Double
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+    private static let total = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(name).font(Theme.serif(18, .medium)).foregroundStyle(Theme.ink)
+                    Spacer()
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.system(size: 17))
+                        .foregroundStyle(selected ? Theme.accent : Theme.ghost)
+                }
+                Note(detail)
+                VStack(alignment: .leading, spacing: 6) {
+                    GeometryReader { area in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Theme.raised)
+                            Capsule().fill(selected ? Theme.accent : Theme.ghost).frame(width: max(6, area.size.width * memory / Self.total))
+                        }
+                    }.frame(height: 6)
+                    Text("\(memory.formatted()) GB of \(Int(Self.total.rounded())) GB memory").font(.system(size: 12)).foregroundStyle(Theme.soft)
+                }
+            }
+            .padding(18).surface(border: selected ? Theme.accent : hovering ? Theme.ghost : Theme.line)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).onHover { hovering = $0 }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 struct ShortcutSettingsTab: View {
     @ObservedObject var settings: SettingsStore
     @State private var errorMessage = ""
@@ -145,36 +189,82 @@ struct ShortcutSettingsTab: View {
     private func picker(_ title: String, selection: UInt16, set: @escaping (UInt16) -> String?) -> some View {
         Picker(title, selection: Binding(get: { selection }, set: { errorMessage = set($0) ?? "" })) {
             ForEach(selectableKeys, id: \.code) { Text($0.label).tag($0.code) }
-        }
+        }.labelsHidden().fixedSize()
     }
 
     var body: some View {
-        Form {
-            Section {
-                picker("Insert the next word", selection: settings.wordAcceptKeyCode, set: settings.setWordAcceptKeyCode)
-                picker("Insert the whole suggestion", selection: settings.fullAcceptKeyCode, set: settings.setFullAcceptKeyCode)
-                LabeledContent("Dismiss the suggestion") { KeyCap(name: "Esc") }
-                LabeledContent("Fix spelling and grammar in my text") {
-                    HStack(spacing: 4) { KeyCap(name: "⌥"); KeyCap(name: SettingsStore.keyName(for: settings.fullAcceptKeyCode)) }
+        Page(title: "Shortcuts", subtitle: "These keys work only while a suggestion is showing.") {
+            KeyboardCorner(word: settings.wordAcceptKeyCode, all: settings.fullAcceptKeyCode)
+            Panel(footer: "When no suggestion is showing, every key works as usual.") {
+                Row(title: "Insert the next word") {
+                    picker("Insert the next word", selection: settings.wordAcceptKeyCode, set: settings.setWordAcceptKeyCode)
+                }
+                Hairline()
+                Row(title: "Insert the whole suggestion") {
+                    picker("Insert the whole suggestion", selection: settings.fullAcceptKeyCode, set: settings.setFullAcceptKeyCode)
+                }
+                Hairline()
+                Row(title: "Dismiss the suggestion") { KeyCap(name: "esc") }
+                Hairline()
+                Row(title: "Fix spelling and grammar", detail: "Corrects the paragraph you are writing. Works without a suggestion too.") {
+                    HStack(spacing: 5) { KeyCap(name: "⌥"); KeyCap(name: SettingsStore.keyName(for: settings.fullAcceptKeyCode)) }
                 }
                 if !errorMessage.isEmpty {
-                    Text(errorMessage).font(.callout).foregroundStyle(.red)
+                    Hairline()
+                    Note(errorMessage, color: Theme.bad).frame(maxWidth: .infinity, alignment: .leading).padding(18)
                 }
-            } footer: {
-                Text("When no suggestion is showing, every key works as usual.")
-                    .font(.callout).foregroundStyle(.secondary)
             }
-
-            Section {
-                Toggle("Option + \(SettingsStore.keyName(for: settings.wordAcceptKeyCode)) types the normal key",
-                       isOn: $settings.enableOptionTabBypass)
-            } footer: {
-                Text("Use this when a suggestion is showing but you want a real Tab in your text.")
-                    .font(.callout).foregroundStyle(.secondary)
+            Panel {
+                SwitchRow(title: "Option + \(SettingsStore.keyName(for: settings.wordAcceptKeyCode)) types the normal key",
+                          detail: "For when a suggestion is showing but you want the real key in your text.", isOn: $settings.enableOptionTabBypass)
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
+    }
+}
+
+/// The left edge of the keyboard, because "the key above Tab" is easier to see than to read.
+private struct KeyboardCorner: View {
+    let word: UInt16
+    let all: UInt16
+    private static let rows: [[(name: String, code: UInt16?, width: CGFloat)]] = [
+        [("esc", 53, 58), ("F1", nil, 42), ("F2", nil, 42), ("F3", nil, 42), ("F4", nil, 42), ("F5", nil, 42)],
+        [("`", 50, 42), ("1", nil, 42), ("2", nil, 42), ("3", nil, 42), ("4", nil, 42), ("5", nil, 42), ("6", nil, 42)],
+        [("Tab", 48, 64), ("Q", nil, 42), ("W", nil, 42), ("E", nil, 42), ("R", nil, 42), ("T", nil, 42)]
+    ]
+    private func tone(_ code: UInt16?) -> Color? {
+        code == word ? Theme.fill : code == all ? Color(red: 0.05, green: 0.5, blue: 0.56) : code == 53 ? Color(red: 0.42, green: 0.39, blue: 0.5) : nil
+    }
+
+    private func legend(_ key: String, _ code: UInt16, _ title: String, _ example: (String, String)) -> some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 2).fill(tone(code) ?? Theme.line).frame(width: 4, height: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink)
+                GhostText(typed: example.0, ghost: example.1, font: Theme.serif(14))
+            }
+        }.accessibilityElement(children: .ignore).accessibilityLabel("\(key): \(title)")
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(Self.rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 6) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, key in
+                            KeyCap(name: key.name, width: key.width, height: 42, tone: tone(key.code)).opacity(tone(key.code) == nil ? 0.55 : 1)
+                        }
+                    }
+                }
+            }
+            .frame(width: 300, alignment: .leading).clipped()
+            .mask { LinearGradient(stops: [.init(color: .black, location: 0.35), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 16) {
+                legend("Escape", 53, "Dismiss", ("See you", ""))
+                legend(SettingsStore.keyName(for: all), all, "Whole suggestion", ("See you tomorrow at noon", ""))
+                legend(SettingsStore.keyName(for: word), word, "Next word", ("See you tomorrow", " at noon"))
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(22).surface(18)
     }
 }
 
@@ -187,9 +277,8 @@ struct AppsPrivacySettingsTab: View {
         self.settings = controller.settings
     }
 
-    private func row(_ id: String, _ name: String) -> some View {
-        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
-        return Toggle(isOn: Binding(
+    private func isOn(_ id: String) -> Binding<Bool> {
+        Binding(
             get: { settings.allowedBundleIDs.contains(id) && !settings.disabledBundleIDs.contains(id) },
             set: { enabled in
                 if enabled {
@@ -197,46 +286,53 @@ struct AppsPrivacySettingsTab: View {
                     if settings.disabledBundleIDs.contains(id) { settings.disabledBundleIDs.remove(id) }
                 } else { settings.disabledBundleIDs.insert(id) }
             }
-        )) {
-            HStack(spacing: 10) {
-                Group {
-                    if let url { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable() }
-                    else { Image(systemName: "app.dashed").resizable().foregroundStyle(.tertiary) }
-                }.frame(width: 30, height: 30)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(name)
-                    Text(url == nil ? "Not installed" : id == "com.apple.TextEdit" ? "Recommended" : "Experimental, may show nothing")
-                        .font(.callout).foregroundStyle(.secondary)
-                }
+        )
+    }
+
+    private func tile(_ id: String, _ name: String) -> some View {
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id)
+        let on = isOn(id)
+        return HStack(spacing: 14) {
+            Group {
+                if let url { Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable() }
+                else { Image(systemName: "app.dashed").resizable().foregroundStyle(Theme.ghost) }
+            }.frame(width: 40, height: 40).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
+                Note(url == nil ? "Not installed" : id == "com.apple.TextEdit" ? "Recommended" : "Experimental")
             }
+            Spacer(minLength: 0)
+            Toggle(name, isOn: on).labelsHidden().toggleStyle(.switch).tint(Theme.fill)
         }
-        .toggleStyle(.switch)
-        .disabled(url == nil)
+        .padding(16).surface(border: on.wrappedValue && url != nil ? Theme.accent.opacity(0.55) : Theme.line)
+        .opacity(url == nil ? 0.55 : 1).disabled(url == nil)
     }
 
     var body: some View {
-        Form {
-            Section {
-                ForEach(AppNames.known, id: \.bundleID) { row($0.bundleID, $0.name) }
-            } header: {
-                Text("Apps")
-            } footer: {
-                Text("In these apps Ghostwriter reads what you are writing, and nothing leaves this Mac. Browsers, terminals, code editors and password managers are always off.")
-                    .font(.callout).foregroundStyle(.secondary)
+        Page(title: "Apps & Privacy", subtitle: "Ghostwriter reads only in the apps you switch on. Nothing leaves this Mac.") {
+            VStack(alignment: .leading, spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+                    ForEach(AppNames.known, id: \.bundleID) { tile($0.bundleID, $0.name) }
+                }
+                Note("In an experimental app, suggestions may not appear.")
             }
-
-            Section {
-                Toggle("Read the text above the text box", isOn: $settings.readsSurroundings)
-                Toggle("Read text I copied in the last ten minutes", isOn: $settings.readsClipboard)
-            } header: {
-                Text("Context")
-            } footer: {
-                Text("Helps suggestions fit the message you are answering. Used only in the apps switched on above, on this Mac, and never saved. No screenshots are taken. macOS may ask before Ghostwriter can see the clipboard.")
-                    .font(.callout).foregroundStyle(.secondary)
+            Panel(title: "Context", footer: "This helps suggestions fit the message you are answering. It is used only in the apps above and never saved.") {
+                SwitchRow(title: "Read the text above the text box", detail: "No screenshots are taken.", isOn: $settings.readsSurroundings)
+                Hairline()
+                SwitchRow(title: "Read text I copied in the last ten minutes", detail: "macOS may ask before Ghostwriter can see the clipboard.",
+                          isOn: $settings.readsClipboard)
+            }
+            Panel(title: "Always off") {
+                HStack(spacing: 0) {
+                    ForEach([("safari", "Browsers"), ("terminal", "Terminals"), ("curlybraces", "Code editors"), ("lock", "Password managers")], id: \.1) { symbol, name in
+                        VStack(spacing: 9) {
+                            Image(systemName: symbol).font(.system(size: 17)).frame(height: 20).accessibilityHidden(true)
+                            Text(name).font(.system(size: 12, weight: .medium))
+                        }.foregroundStyle(Theme.soft).frame(maxWidth: .infinity)
+                    }
+                }.padding(.vertical, 18)
             }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
     }
 }
 
@@ -252,51 +348,49 @@ struct VocabularySettingsTab: View {
     private var canAdd: Bool { newPhrase.trimmingCharacters(in: .whitespacesAndNewlines).count >= 4 }
 
     var body: some View {
-        Form {
-            Section {
-                TextField("Phrase", text: $newPhrase, prompt: Text("For example: Best regards"))
+        Page(title: "Vocabulary", subtitle: "Phrases you use often. Type the first three letters and the rest appears.") {
+            Panel(footer: "Type the first three letters with the same capitals. Do not save passwords here.") {
+                TextField("Phrase", text: $newPhrase, prompt: Text("Best regards").foregroundStyle(Theme.ghost))
+                    .textFieldStyle(.plain).font(Theme.serif(20)).foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 20).padding(.vertical, 18)
                     .onSubmit { if canAdd { add() } }
-                Picker("Use it in", selection: $selectedApp) {
-                    ForEach(appChoices, id: \.self) { Text(AppNames.display($0)).tag($0) }
-                }
-                HStack {
-                    if !errorMessage.isEmpty { Text(errorMessage).foregroundStyle(.red) }
+                HStack(spacing: 10) {
+                    Text("Use it in").font(.system(size: 13)).foregroundStyle(Theme.soft)
+                    Picker("Use it in", selection: $selectedApp) {
+                        ForEach(appChoices, id: \.self) { Text(AppNames.display($0)).tag($0) }
+                    }.labelsHidden().fixedSize()
                     Spacer()
-                    Button("Add Phrase") { add() }.buttonStyle(.borderedProminent).disabled(!canAdd)
+                    if !errorMessage.isEmpty { Note(errorMessage, color: Theme.bad) }
+                    Button("Add Phrase") { add() }.buttonStyle(.primary).disabled(!canAdd)
                 }
-            } header: {
-                Text("Add a phrase")
-            } footer: {
-                Text("Then type its first three letters, with the same capitals, in that app. Do not save passwords here.")
-                    .font(.callout).foregroundStyle(.secondary)
+                .padding(.leading, 20).padding(.trailing, 14).padding(.vertical, 12)
+                .background(Theme.well, in: UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous))
             }
-
-            Section("Saved phrases") {
+            Panel(title: "Saved phrases") {
                 if entries.isEmpty {
-                    Text("No phrases yet.").foregroundStyle(.secondary)
+                    VStack(spacing: 8) {
+                        GhostText(typed: "Bes", ghost: "t regards", font: Theme.serif(20))
+                        Note("Phrases you add will look like this as you type.")
+                    }.frame(maxWidth: .infinity).padding(.vertical, 30)
                 }
                 ForEach(entries) { entry in
-                    LabeledContent {
-                        Button { remove(entry) } label: { Image(systemName: "trash") }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Delete \(entry.phrase)")
-                    } label: {
-                        Text(entry.phrase)
-                        Text(AppNames.display(entry.appBundleID))
-                    }
-                }
-                if !entries.isEmpty {
-                    Button("Delete All Phrases…", role: .destructive) { confirmingDelete = true }
-                        .confirmationDialog("Delete all saved phrases?", isPresented: $confirmingDelete) {
-                            Button("Delete All", role: .destructive) { removeAll() }
-                        } message: {
-                            Text("This cannot be undone.")
-                        }
+                    if entry.id != entries.first?.id { Hairline() }
+                    HStack(spacing: 14) {
+                        GhostText(typed: String(entry.phrase.prefix(3)), ghost: String(entry.phrase.dropFirst(3)), font: Theme.serif(16))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Note(AppNames.display(entry.appBundleID))
+                        TrashButton(label: "Delete \(entry.phrase)") { remove(entry) }
+                    }.padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 10)
                 }
             }
+            if !entries.isEmpty {
+                Button("Delete All Phrases…") { confirmingDelete = true }.buttonStyle(.danger)
+                    .confirmationDialog("Delete all saved phrases?", isPresented: $confirmingDelete) {
+                        Button("Delete All", role: .destructive) { removeAll() }
+                    } message: { Text("This cannot be undone.") }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
         .task { entries = await controller.phraseStore.allEntries() }
     }
 
@@ -343,70 +437,57 @@ struct WritingSettingsTab: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Learn from what I write", isOn: $settings.learnsWriting)
-                LabeledContent("Examples saved", value: "\(samples.count)")
-                HStack {
-                    Button("Add From a Text File…") { addFile() }
-                    Spacer()
-                    if !message.isEmpty { Text(message).font(.callout).foregroundStyle(.secondary) }
+        Page(title: "Your Writing", subtitle: "Teach Ghostwriter how you write. Everything stays on this Mac.") {
+            Panel(footer: "Long pastes and anything that looks like a password are skipped.") {
+                SwitchRow(title: "Learn from what I write",
+                          detail: "Saves what you send in the apps you switched on. The model reads your newest texts before each suggestion.",
+                          isOn: $settings.learnsWriting)
+                Hairline()
+                Row(title: samples.count == 1 ? "1 example saved" : "\(samples.count) examples saved", detail: message.isEmpty ? nil : message) {
+                    Button("Add From a Text File…") { addFile() }.buttonStyle(.quiet)
                 }
-            } header: {
-                Text("Habits")
-            } footer: {
-                Text("When you send or leave a message in an app you switched on, Ghostwriter saves what you typed there. The model reads your newest examples before each suggestion. Long pastes and anything that looks like a password are skipped.")
-                    .font(.callout).foregroundStyle(.secondary)
             }
-
-            Section {
+            Panel(title: "About you", footer: "The default text suits anyone. A few plain sentences about you work best, such as your name, language and tone.") {
                 TextEditor(text: $about)
-                    .font(.body)
-                    .frame(height: 96)
+                    .font(Theme.serif(16)).foregroundStyle(Theme.ink).lineSpacing(4).scrollContentBackground(.hidden)
+                    .frame(height: 112).padding(.horizontal, 14).padding(.vertical, 14)
                     .accessibilityLabel("About you")
-                HStack {
+                HStack(spacing: 8) {
                     if about != SettingsStore.defaultAbout {
-                        Button("Use Default Text") { about = SettingsStore.defaultAbout; save() }
+                        Button("Use Default Text") { about = SettingsStore.defaultAbout; save() }.buttonStyle(.quiet)
                     }
                     if let cotypist, about != cotypist {
-                        Button("Use My Cotypist Instructions") { about = cotypist; save() }
+                        Button("Use My Cotypist Instructions") { about = cotypist; save() }.buttonStyle(.quiet)
                     }
                     Spacer()
-                    Button("Save") { save() }.buttonStyle(.borderedProminent).disabled(about == settings.aboutWriter)
+                    Button("Save") { save() }.buttonStyle(.primary).disabled(about == settings.aboutWriter)
                 }
-            } header: {
-                Text("About you")
-            } footer: {
-                Text("The default text suits anyone. Replace it with a few plain sentences about you, such as your name, language and tone. Examples of your writing teach the model more than instructions do.")
-                    .font(.callout).foregroundStyle(.secondary)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .background(Theme.well, in: UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous))
             }
-
-            Section("Saved examples") {
+            Panel(title: "Saved examples") {
                 if samples.isEmpty {
-                    Text("Nothing yet. Write a few messages and they will appear here.").foregroundStyle(.secondary)
+                    Note("Write a few messages and they will appear here.").frame(maxWidth: .infinity).padding(.vertical, 30)
                 }
                 ForEach(samples.reversed().prefix(30)) { sample in
-                    LabeledContent {
-                        Button { remove(sample) } label: { Image(systemName: "trash") }
-                            .buttonStyle(.borderless)
-                            .accessibilityLabel("Delete this example")
-                    } label: {
-                        Text(sample.text).lineLimit(2)
-                        Text(sample.appBundleID.isEmpty ? "Text file" : AppNames.display(sample.appBundleID))
-                    }
-                }
-                if !samples.isEmpty {
-                    Button("Delete All Examples…", role: .destructive) { confirmingDelete = true }
-                        .confirmationDialog("Delete everything Ghostwriter learned?", isPresented: $confirmingDelete) {
-                            Button("Delete All", role: .destructive) { update { try await $0.removeAll() } }
-                        } message: {
-                            Text("This cannot be undone.")
-                        }
+                    if sample.id != samples.last?.id { Hairline() }
+                    HStack(alignment: .top, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(sample.text).font(Theme.serif(15)).lineSpacing(3).lineLimit(3).foregroundStyle(Theme.ink)
+                            Note(sample.appBundleID.isEmpty ? "Text file" : AppNames.display(sample.appBundleID))
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                        TrashButton(label: "Delete this example") { remove(sample) }
+                    }.padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 14)
                 }
             }
+            if !samples.isEmpty {
+                Button("Delete All Examples…") { confirmingDelete = true }.buttonStyle(.danger)
+                    .confirmationDialog("Delete everything Ghostwriter learned?", isPresented: $confirmingDelete) {
+                        Button("Delete All", role: .destructive) { update { try await $0.removeAll() } }
+                    } message: { Text("This cannot be undone.") }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
         .onAppear { about = settings.aboutWriter }
         .task(id: controller.sampleCount) { samples = await controller.writing.all() }
     }

@@ -53,7 +53,7 @@ struct PracticeEditor: NSViewRepresentable {
         editor.controller = controller
         editor.isRichText = false
         editor.allowsUndo = true
-        editor.font = .systemFont(ofSize: 17)
+        editor.font = .systemFont(ofSize: 18)
         editor.isAutomaticTextCompletionEnabled = false
         editor.inlinePredictionType = .no
         editor.isAutomaticSpellingCorrectionEnabled = false
@@ -65,6 +65,8 @@ struct PracticeEditor: NSViewRepresentable {
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         editor.textContainer?.widthTracksTextView = true
         editor.drawsBackground = false
+        editor.textColor = NSColor(Theme.ink)
+        editor.insertionPointColor = NSColor(Theme.nib)
         editor.setAccessibilityLabel("Practice typing")
         scroll.documentView = editor
         return scroll

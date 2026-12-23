@@ -7,7 +7,7 @@ Ghostwriter offers inline text completions on Apple silicon Macs running macOS 1
 1. Open `/Applications/Ghostwriter.app`. The first time, the window opens on **Overview**. Closing it leaves the ghost icon in the menu bar, where you can pause or quit. Once set up, Ghostwriter starts in the menu bar without a window. Open the app again to see the window.
 2. Under **Try it here**, click **Try an Example**. This needs no permission.
 3. Click **Turn On**, then switch on Ghostwriter under System Settings → Privacy & Security → Accessibility. The page updates by itself.
-4. Click **Open TextEdit**, type a few words at the end of a blank document and pause. Pause other completion tools such as Cotypist first, because both would handle Tab.
+4. Open TextEdit, type a few words at the end of a blank document and pause. Pause other completion tools such as Cotypist first, because both would handle Tab.
 5. **Apps & Privacy** lets you switch on experimental chat apps one at a time. Leave an app off if nothing appears there.
 
 Keep one copy installed. A second copy with the same bundle ID shows the first one and quits. 

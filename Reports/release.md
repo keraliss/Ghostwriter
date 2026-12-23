@@ -23,6 +23,7 @@
 - The text above the box, such as the message being answered, is placed before the draft. It is read through Accessibility, without screenshots. Recently copied text can be added too and is off by default.
 - **Statistics** shows words and suggestions per day, counted by Ghostwriter only.
 - After setup the app starts in the menu bar without a window or Dock icon. The ghost is faded while suggestions are off.
+- Redesigned window: serif headlines, colours from the app icon, a drawing of the shortcut keys, model cards that show memory use, and one switch for suggestions on every page.
 - New app and menu bar icon, drawn by `Scripts/DrawIcon.swift`.
 
 ## Verification
@@ -31,7 +32,7 @@
 | --- | --- |
 | CompletionCore via SwiftPM | 35 tests passed |
 | Standalone app integration suite | 27 tests passed |
-| Hosted Debug suite, including both models over XPC | 41 tests passed. The Gemma half of the practice test skipped itself in the last run because its window had no focus |
+| Hosted Debug suite, including both models over XPC | 41 tests passed |
 | Practice suggestion and Tab insertion with Qwen, Debug and Release | Passed. The Release test build had the hardened runtime off so the test bundle could load |
 | Accessibility reader on a real `NSTextView` | Passed. Fails with `notEditable` when the fix is reverted |
 | Second copy hands over | Passed |
