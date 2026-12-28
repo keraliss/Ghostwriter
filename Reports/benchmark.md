@@ -24,8 +24,8 @@ The separate unpaced Objective-C++ engine probe saved 87 of 567 keys and observe
 ## Reproduce
 
 ```sh
-zsh Scripts/replay.zsh 70
+zsh Scripts/replay.zsh --pace 70 --cases Fixtures/eval_120.jsonl --exclude none --out .local/results/heldout-70
 zsh Scripts/run_benchmark.zsh qwen heldout
 ```
 
-The scripts expect the installed model. Set `MODEL_PATH="$PWD/.local/models/qwen.gguf"` in the environment to use a staged copy. CSV files are written under `.local/results`. Historical 0.1.0 reports under `archive` contain superseded UTF-16 counts and unsupported safety conclusions.
+The figures above come from 0.2.0. The 0.2.0 replay script stops on current code, because the word shortcut now inserts attached punctuation. `zsh Scripts/replay.zsh --help` lists the options: any model file, any case file, per-category results with a 95% interval, and an unpaced mode that gave the same result as 70 WPM on the 40 cases. The replay now puts the same opening text before the draft as a new user gets. The scripts expect the installed model. Set `MODEL_PATH="$PWD/.local/models/qwen.gguf"` in the environment to use a staged copy. CSV files are written under `.local/results`. Historical 0.1.0 reports under `archive` contain superseded UTF-16 counts and unsupported safety conclusions.

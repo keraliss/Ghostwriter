@@ -1,4 +1,6 @@
 #!/bin/zsh
+# Builds and runs the replay benchmark. Arguments go to the replay binary, see --help.
+# Example: zsh Scripts/replay.zsh --pace 70 --out .local/results/heldout-70
 set -euo pipefail
 cd "${0:A:h:h}"
 mkdir -p .local/build/bench .local/results
@@ -12,4 +14,4 @@ xcrun swiftc -O -parse-as-library -target arm64-apple-macos14.4 -module-cache-pa
   Packages/CompletionCore/Sources/CompletionCore/*.swift "$out/engine.o" \
   -L .local/build/llama -lGWInference -lc++ -framework Accelerate -framework Metal -framework MetalKit \
   -Xlinker -ObjC -o "$out/replay"
-"$out/replay" "${MODEL_PATH:-$HOME/Library/Application Support/Ghostwriter/Models/qwen.gguf}" "${1:-70}" ".local/results/heldout-${1:-70}"
+"$out/replay" --model "${MODEL_PATH:-$HOME/Library/Application Support/Ghostwriter/Models/qwen.gguf}" "$@"
