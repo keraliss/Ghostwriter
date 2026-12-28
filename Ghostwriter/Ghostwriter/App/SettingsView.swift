@@ -19,13 +19,15 @@ struct GeneralSettingsTab: View {
 
     var body: some View {
         Page(title: "Settings", subtitle: "Startup, suggestion style and the local model.") {
-            Panel(title: "Startup") {
+            Panel(title: "Menu bar") {
                 SwitchRow(title: "Open Ghostwriter when I log in", detail: "It starts quietly in the menu bar.",
                           isOn: Binding(get: { settings.launchAtLogin }, set: { settings.setLaunchAtLogin($0) }))
                 if let error = settings.launchAtLoginError {
                     Hairline()
                     Note("macOS could not change this: \(error)", color: Theme.bad).frame(maxWidth: .infinity, alignment: .leading).padding(18)
                 }
+                Hairline()
+                SwitchRow(title: "Count accepted suggestions beside the icon", detail: "Starts again every day.", isOn: $settings.showsMenuCount)
             }
             suggestions
             Panel(title: "Corrections") {

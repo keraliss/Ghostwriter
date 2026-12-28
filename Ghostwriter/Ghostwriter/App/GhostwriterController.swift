@@ -62,6 +62,8 @@ public final class GhostwriterController: ObservableObject {
     private var lastInference: UInt64 = 0
     /// Finished drafts saved so far, for the settings page.
     @Published public private(set) var sampleCount = 0
+    /// Suggestions accepted since midnight, shown beside the menu bar icon.
+    @Published public private(set) var acceptedToday = 0
     private var recorder = DraftRecorder()
     private var clipboard = ClipboardReader()
     private var surroundings = ""
@@ -301,9 +303,15 @@ public final class GhostwriterController: ObservableObject {
         bindSettings()
         refreshRuntimeState()
         Task {
+            await refreshAcceptedToday()
             await cleanOldSamples()
             await refreshBackground()
         }
+    }
+
+    /// Also called at midnight, when the count starts again.
+    func refreshAcceptedToday() async {
+        acceptedToday = await usage.all()[UsageStore.key(for: Date())]?.completions ?? 0
     }
 
     private func stopMonitoring() {
@@ -420,6 +428,7 @@ public final class GhostwriterController: ObservableObject {
         Task {
             await metrics.reset()
             self.metricsSnapshot = await metrics.currentSnapshot()
+            await refreshAcceptedToday()
         }
     }
 
@@ -1081,6 +1090,7 @@ public final class GhostwriterController: ObservableObject {
                 Task {
                     await self.metrics.recordAccept(action: reservation.action)
                     if reservation.offer.replaced.isEmpty { await self.usage.record(reservation.textToInsert) }
+                    await self.refreshAcceptedToday()
                 }
                 let effects = self.stateMachine.commitVerified(
                     reservation: reservation,
