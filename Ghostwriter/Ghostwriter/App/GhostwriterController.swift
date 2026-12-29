@@ -411,6 +411,28 @@ public final class GhostwriterController: ObservableObject {
         refreshRuntimeState()
     }
 
+    /// The start hotkey. Switches the app on if needed, asks it to show its text boxes and
+    /// remembers it, so the next launch asks again without the hotkey.
+    func startInFrontmostApp() {
+        guard !NSApp.isActive, let app = NSWorkspace.shared.frontmostApplication,
+              let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier else { return }
+        let name = AppNames.display(id)
+        guard !FieldPolicy.isHardExcluded(id) else {
+            NSSound.beep()
+            lastStatusNote = "Always off in \(name)."
+            return
+        }
+        suspendedAdapters.remove(id)
+        if settings.disabledBundleIDs.contains(id) || !settings.wakeBundleIDs.contains(id) {
+            // Each change restarts monitoring, and the new observer asks the app on attach.
+            settings.disabledBundleIDs.remove(id)
+            settings.wakeBundleIDs.insert(id)
+        } else {
+            focusObserver?.wake(app)
+        }
+        lastStatusNote = "Looking for the text box in \(name)."
+    }
+
     public func recoverSuspendedAdapter(_ adapterClass: String) {
         suspendedAdapters.remove(adapterClass)
         lastStatusNote = "Recovered adapter \(adapterClass)."
@@ -469,7 +491,7 @@ public final class GhostwriterController: ObservableObject {
         case .notEditable: "Off here: this field does not accept text."
         case .compositionActive, .unsupportedInputSource: "Off here: switch to a standard layout such as ABC or U.S."
         case .unsupportedRole, .unknownSurface: "Off here: this text field is not supported."
-        case .hardExcludedApp, .notInAllowlist, .appDisabledByUser: "Off in this app."
+        case .hardExcludedApp, .appDisabledByUser: "Off in this app."
         }
     }
 
@@ -628,10 +650,10 @@ public final class GhostwriterController: ObservableObject {
             activeDebugTextView = nil
             if settings.disabledBundleIDs.contains(bundleID) {
                 lastStatusNote = "Disabled in this app."
-            } else if settings.allowedBundleIDs.contains(bundleID) {
-                lastStatusNote = "Waiting for an editable field."
+            } else if FieldPolicy.isHardExcluded(bundleID) {
+                lastStatusNote = "Always off in this app."
             } else {
-                lastStatusNote = "This app is outside the allowed list."
+                lastStatusNote = "Waiting for an editable field."
             }
             dictationGuard.resetForFocusChange(fieldID: stateMachine.currentField &+ 1)
             applyEffects(stateMachine.focusChanged())
@@ -744,8 +766,7 @@ public final class GhostwriterController: ObservableObject {
             applyEffects(effects)
 
         case .ordinaryKeyDown(let ts, let isDeleteOrNav):
-            guard !NSApp.isActive, settings.allowedBundleIDs.contains(frontmostBundleID),
-                  !settings.disabledBundleIDs.contains(frontmostBundleID) else { return }
+            guard !NSApp.isActive, settings.isAppOn(frontmostBundleID) else { return }
             inferenceTask?.cancel()
             debounceTask?.cancel()
             fixTask?.cancel()
@@ -768,6 +789,9 @@ public final class GhostwriterController: ObservableObject {
 
         case .fixRequested:
             fixDraft()
+
+        case .wakeRequested:
+            startInFrontmostApp()
 
         case .invalidate(let reason):
             fixTask?.cancel()

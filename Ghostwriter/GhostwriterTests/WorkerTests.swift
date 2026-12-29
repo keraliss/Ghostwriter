@@ -95,7 +95,6 @@ struct WorkerTests {
         #expect(store.onboardingCompleted == false)
         #expect(store.wordAcceptKeyCode == 48)
         #expect(store.fullAcceptKeyCode == 50)
-        #expect(store.enableUnverifiedBrowsers == false)
 
         // Reject duplicate mapping
         #expect(store.setWordAcceptKeyCode(50) != nil)

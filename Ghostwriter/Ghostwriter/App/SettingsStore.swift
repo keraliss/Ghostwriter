@@ -10,7 +10,7 @@ import ServiceManagement
 /// - No per-app overrides by default
 @MainActor
 public final class SettingsStore: ObservableObject {
-    public static let currentSchemaVersion = 2
+    public static let currentSchemaVersion = 3
 
     /// Reserved system keycodes that cannot be bound as single-key acceptance shortcuts.
     public static let reservedKeyCodes: Set<UInt16> = [
@@ -35,16 +35,13 @@ public final class SettingsStore: ObservableObject {
         didSet { defaults.set(isPaused, forKey: Keys.isPaused); didUpdate?(.runtime) }
     }
 
-    @Published public var allowedBundleIDs: Set<String> {
-        didSet { defaults.set(Array(allowedBundleIDs).sorted(), forKey: Keys.allowedBundleIDs); didUpdate?(.runtime) }
-    }
-
     @Published public var disabledBundleIDs: Set<String> {
         didSet { defaults.set(Array(disabledBundleIDs).sorted(), forKey: Keys.disabledBundleIDs); didUpdate?(.runtime) }
     }
 
-    @Published public var enableUnverifiedBrowsers: Bool {
-        didSet { defaults.set(enableUnverifiedBrowsers, forKey: Keys.enableUnverifiedBrowsers) }
+    /// Apps where the start hotkey was pressed. They are asked to switch accessibility on each time.
+    @Published public var wakeBundleIDs: Set<String> {
+        didSet { defaults.set(Array(wakeBundleIDs).sorted(), forKey: Keys.wakeBundleIDs); didUpdate?(.runtime) }
     }
 
     @Published public var wordAcceptKeyCode: UInt16 {
@@ -122,9 +119,8 @@ public final class SettingsStore: ObservableObject {
         static let schemaVersion = "gw.schemaVersion"
         static let onboardingCompleted = "gw.onboardingCompleted"
         static let isPaused = "gw.isPaused"
-        static let allowedBundleIDs = "gw.allowedBundleIDs"
         static let disabledBundleIDs = "gw.disabledBundleIDs"
-        static let enableUnverifiedBrowsers = "gw.enableUnverifiedBrowsers"
+        static let wakeBundleIDs = "gw.wakeBundleIDs"
         static let wordAcceptKeyCode = "gw.wordAcceptKeyCode"
         static let fullAcceptKeyCode = "gw.fullAcceptKeyCode"
         static let enableOptionTabBypass = "gw.enableOptionTabBypass"
@@ -146,6 +142,11 @@ public final class SettingsStore: ObservableObject {
         if storedVersion != Self.currentSchemaVersion {
             defaults.set(Self.currentSchemaVersion, forKey: Keys.schemaVersion)
         }
+        // Version 3 turned every app on. The old allow list and browser switch mean nothing now.
+        if storedVersion < 3 {
+            defaults.removeObject(forKey: "gw.allowedBundleIDs")
+            defaults.removeObject(forKey: "gw.enableUnverifiedBrowsers")
+        }
 
         self.onboardingCompleted = defaults.bool(forKey: Keys.onboardingCompleted)
         // Conservative default: paused until onboarding completes.
@@ -155,20 +156,12 @@ public final class SettingsStore: ObservableObject {
             self.isPaused = defaults.bool(forKey: Keys.isPaused)
         }
 
-        if let savedAllowed = defaults.stringArray(forKey: Keys.allowedBundleIDs) {
-            self.allowedBundleIDs = storedVersion < 2 ? Set(savedAllowed).intersection(FieldPolicy.defaultAllowlist) : Set(savedAllowed)
-
-        } else {
-            self.allowedBundleIDs = FieldPolicy.defaultAllowlist
-        }
-
+        self.wakeBundleIDs = Set(defaults.stringArray(forKey: Keys.wakeBundleIDs) ?? [])
         if let savedDisabled = defaults.stringArray(forKey: Keys.disabledBundleIDs) {
             self.disabledBundleIDs = Set(savedDisabled)
         } else {
             self.disabledBundleIDs = []
         }
-
-        self.enableUnverifiedBrowsers = defaults.bool(forKey: Keys.enableUnverifiedBrowsers)
 
         let wCode = defaults.object(forKey: Keys.wordAcceptKeyCode) as? Int ?? 48
         let fCode = defaults.object(forKey: Keys.fullAcceptKeyCode) as? Int ?? 50
@@ -203,7 +196,6 @@ public final class SettingsStore: ObservableObject {
         #endif
 
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)
-        defaults.set(Array(allowedBundleIDs), forKey: Keys.allowedBundleIDs)
     }
 
     public var keyMappingConfig: KeyMappingConfig {
@@ -226,11 +218,17 @@ public final class SettingsStore: ObservableObject {
     }
 
     public var fieldPolicy: FieldPolicy {
-        FieldPolicy(
-            allowedBundleIDs: allowedBundleIDs,
-            disabledBundleIDs: disabledBundleIDs,
-            enableUnverifiedBrowsers: enableUnverifiedBrowsers
-        )
+        FieldPolicy(disabledBundleIDs: disabledBundleIDs, wakeBundleIDs: wakeBundleIDs)
+    }
+
+    /// Every app is on unless switched off here or always excluded.
+    public func isAppOn(_ bundleID: String) -> Bool {
+        fieldPolicy.isAppOn(bundleID)
+    }
+
+    /// Apps the user may switch on or off. Always-excluded apps and Ghostwriter itself are not.
+    public func canToggle(_ bundleID: String) -> Bool {
+        !bundleID.isEmpty && !FieldPolicy.isHardExcluded(bundleID) && bundleID != Bundle.main.bundleIdentifier
     }
 
     public func setWordAcceptKeyCode(_ code: UInt16) -> String? {
@@ -280,9 +278,8 @@ public final class SettingsStore: ObservableObject {
     }
 
     public func restoreDefaults() {
-        allowedBundleIDs = FieldPolicy.defaultAllowlist
         disabledBundleIDs = []
-        enableUnverifiedBrowsers = false
+        wakeBundleIDs = []
         wordAcceptKeyCode = 48
         fullAcceptKeyCode = 50
         enableOptionTabBypass = true

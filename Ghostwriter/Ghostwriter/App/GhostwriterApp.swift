@@ -165,8 +165,7 @@ struct MenuBarContentView: View {
             }
             .keyboardShortcut("p", modifiers: [.command, .option])
         }
-        if settings.allowedBundleIDs.contains(controller.frontmostBundleID),
-           controller.frontmostBundleID != Bundle.main.bundleIdentifier {
+        if settings.canToggle(controller.frontmostBundleID) {
             let id = controller.frontmostBundleID
             Button(settings.disabledBundleIDs.contains(id) ? "Enable in This App" : "Disable in This App") {
                 settings.toggleDisabled(bundleID: id)

@@ -13,9 +13,10 @@ struct ReviewRegressionTests {
         let db = try #require(UserDefaults(suiteName: name))
         defer { db.removePersistentDomain(forName: name) }
         db.set(1, forKey: "gw.schemaVersion")
-        db.set(["com.openai.codex", "com.apple.TextEdit"], forKey: "gw.allowedBundleIDs")
+        db.set(["com.apple.TextEdit"], forKey: "gw.allowedBundleIDs")
         let store = SettingsStore(defaults: db)
-        #expect(!store.allowedBundleIDs.contains("com.openai.codex"))
+        #expect(db.object(forKey: "gw.allowedBundleIDs") == nil)
+        #expect(store.isAppOn("com.openai.codex"))
         var states: [Bool] = []
         store.didUpdate = { [weak store] _ in
             guard let store else { return }
@@ -92,6 +93,23 @@ struct ReviewRegressionTests {
     }
 
     @Test
+    func controlKeyAboveTabStartsGhostwriterAndIsSwallowed() async throws {
+        let woke = AsyncStream<Void>.makeStream()
+        let tap = ShortcutTap { signal in
+            if case .wakeRequested = signal { woke.continuation.yield() }
+        }
+        let key = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 50, keyDown: true))
+        key.flags = .maskControl
+        #expect(tap.handleEvent(type: .keyDown, event: key) == nil)
+        #expect(tap.handleEvent(type: .keyUp, event: key) == nil)
+        var iterator = woke.stream.makeAsyncIterator()
+        #expect(await iterator.next() != nil)
+        // Without Control and without a suggestion, the key reaches the app.
+        key.flags = []
+        #expect(tap.handleEvent(type: .keyDown, event: key) != nil)
+    }
+
+    @Test
     func pointerRevokesPendingWriteOnTapThread() throws {
         let tap = ShortcutTap { _ in }
         tap.arm(frame: 9)
@@ -149,9 +167,9 @@ struct ReviewRegressionTests {
     }
 
     @Test
-    func optedInAppsAllowOnlyPlainMultilineText() {
+    func appsAllowOnlyPlainMultilineText() {
         let id = "dev.levity.desktop"
-        let policy = FieldPolicy(allowedBundleIDs: [id])
+        let policy = FieldPolicy()
         func allowed(_ role: String = "AXTextArea", identifier: String = "", label: String = "", code: Bool = false,
                      policy: FieldPolicy) -> Bool {
             policy.evaluate(FieldMetadata(bundleID: id, role: role, identifier: identifier, label: label,
@@ -159,7 +177,7 @@ struct ReviewRegressionTests {
         }
         #expect(allowed(policy: policy))
         #expect(allowed(label: "Ask anything, or search your files", policy: policy))
-        #expect(!allowed(policy: FieldPolicy()))
+        #expect(!allowed(policy: FieldPolicy(disabledBundleIDs: [id])))
         #expect(!allowed("AXTextField", policy: policy))
         #expect(!allowed(identifier: "search", policy: policy))
         #expect(!allowed(label: "Paste your API key", policy: policy))
@@ -200,8 +218,7 @@ struct ReviewRegressionTests {
                     subrole: row.subrole ?? "", isSecureInputEnabled: row.secureInput ?? false,
                     hasMarkedText: row.hasMarkedText ?? false, inputSourceID: row.inputSourceID ?? "US",
                     isDirectInputSource: row.isDirectInputSource ?? true)
-                var policy = FieldPolicy()
-                if id == "dev.levity.desktop" { policy.allowedBundleIDs.insert(id) }
+                let policy = FieldPolicy()
                 let adapter = CountingFakeAdapter(metadata: metadata, text: "private")
                 let result = adapter.readFocusedField(policy: policy, fieldCounter: 1, revision: 1)
                 guard case .failure(let denied) = result else { Issue.record("Allowed \(row.id)"); continue }

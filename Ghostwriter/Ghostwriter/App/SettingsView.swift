@@ -279,12 +279,9 @@ struct AppsPrivacySettingsTab: View {
 
     private func isOn(_ id: String) -> Binding<Bool> {
         Binding(
-            get: { settings.allowedBundleIDs.contains(id) && !settings.disabledBundleIDs.contains(id) },
+            get: { settings.isAppOn(id) },
             set: { enabled in
-                if enabled {
-                    if !settings.allowedBundleIDs.contains(id) { settings.allowedBundleIDs.insert(id) }
-                    if settings.disabledBundleIDs.contains(id) { settings.disabledBundleIDs.remove(id) }
-                } else { settings.disabledBundleIDs.insert(id) }
+                if enabled { settings.disabledBundleIDs.remove(id) } else { settings.disabledBundleIDs.insert(id) }
             }
         )
     }
@@ -299,7 +296,7 @@ struct AppsPrivacySettingsTab: View {
             }.frame(width: 40, height: 40).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
-                Note(url == nil ? "Not installed" : id == "com.apple.TextEdit" ? "Recommended" : "Experimental")
+                Note(url == nil ? "Not installed" : on.wrappedValue ? "On" : "Switched off")
             }
             Spacer(minLength: 0)
             Toggle(name, isOn: on).labelsHidden().toggleStyle(.switch).tint(Theme.fill)
@@ -308,13 +305,19 @@ struct AppsPrivacySettingsTab: View {
         .opacity(url == nil ? 0.55 : 1).disabled(url == nil)
     }
 
+    /// Apps switched off from the menu bar that are not in the list of known apps.
+    private var switchedOffOthers: [(bundleID: String, name: String)] {
+        settings.disabledBundleIDs.filter { id in !AppNames.known.contains { $0.bundleID == id } }.sorted()
+            .map { ($0, AppNames.display($0)) }
+    }
+
     var body: some View {
-        Page(title: "Apps & Privacy", subtitle: "Ghostwriter reads only in the apps you switch on. Nothing leaves this Mac.") {
+        Page(title: "Apps & Privacy", subtitle: "Ghostwriter works in every app you type in, except the ones you switch off. Nothing leaves this Mac.") {
             VStack(alignment: .leading, spacing: 10) {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-                    ForEach(AppNames.known, id: \.bundleID) { tile($0.bundleID, $0.name) }
+                    ForEach(AppNames.known + switchedOffOthers, id: \.bundleID) { tile($0.bundleID, $0.name) }
                 }
-                Note("In an experimental app, suggestions may not appear.")
+                Note("To switch Ghostwriter off in another app, open that app and choose Disable in This App from the ghost in the menu bar. It then appears here.")
             }
             Panel(title: "Context", footer: "This helps suggestions fit the message you are answering. It is used only in the apps above and never saved.") {
                 SwitchRow(title: "Read the text above the text box", detail: "No screenshots are taken.", isOn: $settings.readsSurroundings)
@@ -324,7 +327,7 @@ struct AppsPrivacySettingsTab: View {
             }
             Panel(title: "Always off") {
                 HStack(spacing: 0) {
-                    ForEach([("safari", "Browsers"), ("terminal", "Terminals"), ("curlybraces", "Code editors"), ("lock", "Password managers")], id: \.1) { symbol, name in
+                    ForEach([("key", "Password and card fields"), ("terminal", "Terminals"), ("curlybraces", "Code editors"), ("lock", "Password managers")], id: \.1) { symbol, name in
                         VStack(spacing: 9) {
                             Image(systemName: symbol).font(.system(size: 17)).frame(height: 20).accessibilityHidden(true)
                             Text(name).font(.system(size: 12, weight: .medium))
@@ -440,7 +443,7 @@ struct WritingSettingsTab: View {
         Page(title: "Your Writing", subtitle: "Teach Ghostwriter how you write. Everything stays on this Mac.") {
             Panel(footer: "Long pastes and anything that looks like a password are skipped.") {
                 SwitchRow(title: "Learn from what I write",
-                          detail: "Saves what you send in the apps you switched on. The model reads your newest texts before each suggestion.",
+                          detail: "Saves what you send in apps where Ghostwriter is on. The model reads your newest texts before each suggestion.",
                           isOn: $settings.learnsWriting)
                 Hairline()
                 Row(title: samples.count == 1 ? "1 example saved" : "\(samples.count) examples saved", detail: message.isEmpty ? nil : message) {
@@ -534,6 +537,8 @@ enum AppNames {
     ]
     static func display(_ id: String) -> String {
         if id == "local.keraliss.Ghostwriter" { return "Ghostwriter" }
-        return known.first { $0.bundleID == id }?.name ?? id
+        if let name = known.first(where: { $0.bundleID == id })?.name { return name }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return id }
+        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
     }
 }

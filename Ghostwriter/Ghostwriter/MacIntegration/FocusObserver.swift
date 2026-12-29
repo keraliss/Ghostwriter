@@ -31,6 +31,8 @@ public final class FocusObserver: @unchecked Sendable {
     // Accessed ONLY on `axThread`:
     private var currentObserver: AXObserver?
     private var observedPID: pid_t = 0
+    /// Processes already asked to switch accessibility on. Touched only on the AX thread.
+    private var wokenPIDs: Set<pid_t> = []
     private var observedApp: NSRunningApplication?
     private var focusedElement: AXUIElement?
     private var fieldCounter: UInt64 = 1
@@ -400,11 +402,8 @@ public final class FocusObserver: @unchecked Sendable {
             self.revisionCounter = 0
 
             let bundleID = app.bundleIdentifier ?? ""
-            let pol = self.currentPolicy()
-            // Don't even attach AXObserver to hard-excluded apps or non-allowlisted apps.
-            guard !FieldPolicy.hardExcludedBundleIDs.contains(bundleID),
-                  pol.allowedBundleIDs.contains(bundleID),
-                  !pol.disabledBundleIDs.contains(bundleID) else {
+            // Don't even attach AXObserver to always-excluded apps or apps the user switched off.
+            guard self.currentPolicy().isAppOn(bundleID) else {
                 return
             }
 
@@ -423,13 +422,74 @@ public final class FocusObserver: @unchecked Sendable {
             let refcon = Unmanaged.passUnretained(self).toOpaque()
             let appElement = AXUIElementCreateApplication(app.processIdentifier)
             AXUIElementSetMessagingTimeout(appElement, 0.05)
+            let forced = self.currentPolicy().wakeBundleIDs.contains(bundleID)
+            let woke = self.wakeAccessibility(appElement, app: app, bundleID: bundleID, force: forced)
 
             AXObserverAddNotification(observer, appElement, kAXFocusedUIElementChangedNotification as CFString, refcon)
             AXObserverAddNotification(observer, appElement, kAXFocusedWindowChangedNotification as CFString, refcon)
             CFRunLoopAddSource(rl, AXObserverGetRunLoopSource(observer), .commonModes)
 
             self.attachToFocusedElementOnAXThread()
+            // A woken app builds its tree in the background, so look for the text box again shortly.
+            if woke {
+                let pid = app.processIdentifier
+                for delay in [0.3, 1.0, 2.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                        self?.performOnAXThread { [weak self] in
+                            guard let self, self.observedPID == pid, forced || self.focusedElement == nil else { return }
+                            self.attachToFocusedElementOnAXThread()
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    /// Electron and Chromium apps (ChatGPT, Slack, Discord, Chrome) hide their text boxes from
+    /// Accessibility until a client asks for them. Asks once per process. True if it asked now.
+    /// `force` asks any app, in both ways, because the user pressed the start hotkey there.
+    private func wakeAccessibility(_ appElement: AXUIElement, app: NSRunningApplication, bundleID: String, force: Bool) -> Bool {
+        let pid = app.processIdentifier
+        let kind = Self.chromiumKind(app.bundleURL)
+        guard !wokenPIDs.contains(pid), force || kind != nil else { return false }
+        wokenPIDs.insert(pid)
+        let engine = force ? ChromiumKind.browser : kind ?? .browser
+        // Chromium answers with an error even when it accepts these, so the result says nothing.
+        AXUIElementSetAttributeValue(appElement, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        if engine == .browser {
+            // Chromium outside Electron (Chrome, the ChatGPT app) listens for the VoiceOver switch.
+            AXUIElementSetAttributeValue(appElement, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        }
+        log.notice("\(bundleID, privacy: .public) asked to switch accessibility on (\(force ? "hotkey" : engine.rawValue, privacy: .public))")
+        return true
+    }
+
+    enum ChromiumKind: String { case electron, browser }
+
+    /// The start hotkey: ask the app again and look for its text box, even if it was asked before.
+    public func wake(_ app: NSRunningApplication) {
+        let pid = app.processIdentifier
+        performOnAXThread { [weak self] in self?.wokenPIDs.remove(pid) }
+        attach(to: app)
+    }
+
+    /// Chromium apps ship a crashpad handler inside a framework. Electron names its framework.
+    static func chromiumKind(_ bundleURL: URL?) -> ChromiumKind? {
+        guard let frameworks = bundleURL?.appendingPathComponent("Contents/Frameworks") else { return nil }
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: frameworks.path) else { return nil }
+        if names.contains("Electron Framework.framework") { return .electron }
+        for name in names where name.hasSuffix(".framework") {
+            let framework = frameworks.appendingPathComponent(name)
+            var helpers = [framework.appendingPathComponent("Helpers")]
+            if let versions = try? fm.contentsOfDirectory(atPath: framework.appendingPathComponent("Versions").path) {
+                helpers += versions.map { framework.appendingPathComponent("Versions/\($0)/Helpers") }
+            }
+            for dir in helpers where ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).contains(where: { $0.contains("crashpad_handler") }) {
+                return .browser
+            }
+        }
+        return nil
     }
 
     private func detachCurrentObserverOnAXThread() {

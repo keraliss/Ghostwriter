@@ -280,7 +280,7 @@ private struct Overview: View {
 
     private var activeApps: [(bundleID: String, name: String, url: URL)] {
         AppNames.known.compactMap { app in
-            guard settings.allowedBundleIDs.contains(app.bundleID), !settings.disabledBundleIDs.contains(app.bundleID),
+            guard settings.isAppOn(app.bundleID),
                   let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return nil }
             return (app.bundleID, app.name, url)
         }
@@ -462,7 +462,7 @@ private struct Overview: View {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: app.url.path)).resizable().frame(width: 31, height: 31)
                     }.buttonStyle(.plain).help("Open \(app.name)").accessibilityLabel("Open \(app.name)")
                 }
-                if activeApps.isEmpty { Note("No apps are switched on.") }
+                if activeApps.isEmpty { Note("Every app you type in, except the ones you switch off.") }
             }.frame(height: 46)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(20).surface()
     }
