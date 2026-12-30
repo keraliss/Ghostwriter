@@ -39,6 +39,8 @@ targets:
         buildPhase: resources
       - path: ../Config/gemma.lock.json
         buildPhase: resources
+      - path: ../Config/smollm.lock.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.keraliss.Ghostwriter.InferenceService
@@ -73,6 +75,8 @@ targets:
       - path: ../Config/qwen.lock.json
         buildPhase: resources
       - path: ../Config/gemma.lock.json
+        buildPhase: resources
+      - path: ../Config/smollm.lock.json
         buildPhase: resources
       - path: Ghostwriter
         excludes:

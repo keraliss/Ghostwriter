@@ -1,0 +1,7 @@
+{
+  "file": "smollm2-135m-Q4_K_M.gguf",
+  "id": "smollm",
+  "repo": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "sha256": "582d09171433343c12144a6a1055e12705be7c3ca860e023820bbf7e66a74684"
+}

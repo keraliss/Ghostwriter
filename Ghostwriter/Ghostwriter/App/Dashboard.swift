@@ -31,10 +31,11 @@ final class DashboardState: ObservableObject {
     @Published var checking = false
     let editor = GhostwriterTestTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 96))
 
-    /// The two models that ship with a checksum.
+    /// The models that ship with a checksum.
     static let models: [(id: String, name: String, detail: String, memory: Double)] = [
         ("qwen", "Qwen3 0.6B", "Fast and light. A good fit for most Macs.", 0.6),
-        ("gemma", "Gemma 4 E2B", "Slightly better suggestions, but slower.", 3.4)
+        ("gemma", "Gemma 4 E2B", "Slightly better suggestions, but slower.", 3.4),
+        ("smollm", "SmolLM2 135M", "Smallest and fastest. Slightly fewer suggestions.", 0.25)
     ]
     private var wanted = ""
 

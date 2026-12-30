@@ -200,6 +200,7 @@ struct MenuBarContentView: View {
         Menu("Debug Model: \(settings.selectedModelID)") {
             Button("Qwen3 0.6B Base (qwen)") { settings.selectedModelID = "qwen" }
             Button("Gemma 4 E2B (gemma)") { settings.selectedModelID = "gemma" }
+            Button("SmolLM2 135M (smollm)") { settings.selectedModelID = "smollm" }
             Button("Fixed Fake Provider (fixed)") { settings.selectedModelID = "fixed" }
         }
         #endif
