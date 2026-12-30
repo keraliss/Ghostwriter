@@ -72,9 +72,19 @@ public final class SettingsStore: ObservableObject {
         didSet { defaults.set(selectedModelID, forKey: Keys.selectedModelID); didUpdate?(.model) }
     }
 
-    /// Saves finished drafts from allowed apps on this Mac and shows them to the model as examples.
+    /// Saves finished drafts on this Mac and shows them to the model as examples. Only in the
+    /// apps below, or everywhere if the user chose that.
     @Published public var learnsWriting: Bool {
         didSet { defaults.set(learnsWriting, forKey: Keys.learnsWriting); didUpdate?(.writing) }
+    }
+
+    /// Off by default: suggestions work everywhere, learning only where the user ticked an app.
+    @Published public var learnsEverywhere: Bool {
+        didSet { defaults.set(learnsEverywhere, forKey: Keys.learnsEverywhere); didUpdate?(.writing) }
+    }
+
+    @Published public var learnBundleIDs: Set<String> {
+        didSet { defaults.set(Array(learnBundleIDs).sorted(), forKey: Keys.learnBundleIDs); didUpdate?(.writing) }
     }
 
     /// Shows the model the text above the text box, such as the message being answered.
@@ -129,6 +139,8 @@ public final class SettingsStore: ObservableObject {
         static let maxWords = "gw.maxWords"
         static let selectedModelID = "gw.selectedDebugModelID"
         static let learnsWriting = "gw.learnsWriting"
+        static let learnsEverywhere = "gw.learnsEverywhere"
+        static let learnBundleIDs = "gw.learnBundleIDs"
         static let aboutWriter = "gw.aboutWriter"
         static let fixesTypos = "gw.fixesTypos"
         static let readsSurroundings = "gw.readsSurroundings"
@@ -183,6 +195,8 @@ public final class SettingsStore: ObservableObject {
         let mw = defaults.object(forKey: Keys.maxWords) as? Int ?? 7
         self.maxWords = max(1, min(7, mw))
         self.learnsWriting = defaults.object(forKey: Keys.learnsWriting) as? Bool ?? true
+        self.learnsEverywhere = defaults.bool(forKey: Keys.learnsEverywhere)
+        self.learnBundleIDs = Set(defaults.stringArray(forKey: Keys.learnBundleIDs) ?? [])
         self.readsSurroundings = defaults.object(forKey: Keys.readsSurroundings) as? Bool ?? true
         self.readsClipboard = defaults.bool(forKey: Keys.readsClipboard)
         self.fixesTypos = defaults.object(forKey: Keys.fixesTypos) as? Bool ?? true
@@ -224,6 +238,16 @@ public final class SettingsStore: ObservableObject {
     /// Every app is on unless switched off here or always excluded.
     public func isAppOn(_ bundleID: String) -> Bool {
         fieldPolicy.isAppOn(bundleID)
+    }
+
+    /// Whether a finished draft in this app may be saved.
+    public func learnsFrom(_ bundleID: String) -> Bool {
+        learnsWriting && !bundleID.isEmpty && (learnsEverywhere || learnBundleIDs.contains(bundleID))
+    }
+
+    /// Setup counts this as done once the user picked apps, chose everywhere, or switched learning off.
+    public var hasChosenLearning: Bool {
+        !learnsWriting || learnsEverywhere || !learnBundleIDs.isEmpty
     }
 
     /// Apps the user may switch on or off. Always-excluded apps and Ghostwriter itself are not.
@@ -279,6 +303,7 @@ public final class SettingsStore: ObservableObject {
 
     public func restoreDefaults() {
         disabledBundleIDs = []
+        learnsEverywhere = false
         wakeBundleIDs = []
         wordAcceptKeyCode = 48
         fullAcceptKeyCode = 50

@@ -92,6 +92,26 @@ struct ReviewRegressionTests {
         #expect(!key.flags.contains(.maskAlternate))
     }
 
+    @Test @MainActor
+    func learnsOnlyFromChosenApps() throws {
+        let name = UUID().uuidString
+        let db = try #require(UserDefaults(suiteName: name))
+        defer { db.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: db)
+        #expect(store.learnsWriting)
+        #expect(!store.learnsFrom("com.apple.mail"))
+        #expect(!store.hasChosenLearning)
+        store.learnBundleIDs.insert("com.apple.mail")
+        #expect(store.learnsFrom("com.apple.mail"))
+        #expect(!store.learnsFrom("com.google.Chrome"))
+        store.learnsEverywhere = true
+        #expect(store.learnsFrom("com.google.Chrome"))
+        store.learnsWriting = false
+        #expect(!store.learnsFrom("com.apple.mail"))
+        #expect(store.hasChosenLearning)
+        #expect(!SettingsStore(defaults: db).learnsFrom("com.google.Chrome"))
+    }
+
     @Test
     func controlKeyAboveTabStartsGhostwriterAndIsSwallowed() async throws {
         let woke = AsyncStream<Void>.makeStream()

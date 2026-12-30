@@ -271,6 +271,7 @@ private struct KeyboardCorner: View {
 struct AppsPrivacySettingsTab: View {
     @ObservedObject var controller: GhostwriterController
     @ObservedObject var settings: SettingsStore
+    @State private var confirmingDeleteAll = false
 
     init(controller: GhostwriterController) {
         self.controller = controller
@@ -319,11 +320,37 @@ struct AppsPrivacySettingsTab: View {
                 }
                 Note("To switch Ghostwriter off in another app, open that app and choose Disable in This App from the ghost in the menu bar. It then appears here.")
             }
-            Panel(title: "Context", footer: "This helps suggestions fit the message you are answering. It is used only in the apps above and never saved.") {
+            Panel(title: "Context", footer: "This helps suggestions fit the message you are answering. It is read only while suggesting and never saved.") {
                 SwitchRow(title: "Read the text above the text box", detail: "No screenshots are taken.", isOn: $settings.readsSurroundings)
                 Hairline()
                 SwitchRow(title: "Read text I copied in the last ten minutes", detail: "macOS may ask before Ghostwriter can see the clipboard.",
                           isOn: $settings.readsClipboard)
+            }
+            Panel(title: "Your data stays on this Mac") {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach([
+                        "Ghostwriter cannot reach the internet. macOS blocks it, because it never asked for network access.",
+                        "Nothing you type is sent to us or anyone else, and none of it is used to train any model.",
+                        "It suggests in every app, but saves what you write only in the apps you choose under Your Writing.",
+                        "Text on screen and the clipboard are read only while suggesting, and never saved.",
+                        "Moving Ghostwriter to the Bin leaves its folder behind, as with any Mac app. Delete everything first."
+                    ], id: \.self) { line in
+                        Label { Text(line).font(.system(size: 13)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true) }
+                            icon: { Image(systemName: "checkmark.shield").foregroundStyle(Theme.good) }
+                    }
+                    HStack(spacing: 8) {
+                        Button("Show Folder in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([SettingsStore.applicationSupportDirectory])
+                        }.buttonStyle(.quiet)
+                        Spacer()
+                        Button("Delete Everything…") { confirmingDeleteAll = true }.buttonStyle(.danger)
+                            .confirmationDialog("Delete everything Ghostwriter saved?", isPresented: $confirmingDeleteAll) {
+                                Button("Delete Everything", role: .destructive) { Task { await controller.deleteEverything() } }
+                            } message: {
+                                Text("Your saved writing, statistics, phrases, notes about you and ignored words are deleted. The model file stays. This cannot be undone.")
+                            }
+                    }.padding(.top, 4)
+                }.padding(18)
             }
             Panel(title: "Always off") {
                 HStack(spacing: 0) {
@@ -441,10 +468,28 @@ struct WritingSettingsTab: View {
 
     var body: some View {
         Page(title: "Your Writing", subtitle: "Teach Ghostwriter how you write. Everything stays on this Mac.") {
-            Panel(footer: "Long pastes and anything that looks like a password are skipped.") {
+            Panel(footer: "Ghostwriter suggests in every app, but saves what you write only where you allow it here. Long pastes and anything that looks like a password are skipped.") {
                 SwitchRow(title: "Learn from what I write",
-                          detail: "Saves what you send in apps where Ghostwriter is on. The model reads your newest texts before each suggestion.",
+                          detail: "Saves messages you send, so suggestions sound like you. The model reads your newest ones before each suggestion.",
                           isOn: $settings.learnsWriting)
+                if settings.learnsWriting {
+                    Hairline()
+                    Picker("Learn from", selection: $settings.learnsEverywhere) {
+                        Text("Only the apps I choose").tag(false)
+                        Text("Everywhere I write").tag(true)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 18).padding(.vertical, 12)
+                    if settings.learnsEverywhere {
+                        Note("Includes browsers, email and every other app where Ghostwriter is on.")
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.bottom, 14)
+                    } else {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
+                            ForEach(learnChoices, id: \.bundleID) { learnToggle($0.bundleID, $0.name) }
+                        }.padding(.horizontal, 18)
+                        Note("For another app, open it and choose Learn From This App from the ghost in the menu bar.")
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 18).padding(.vertical, 12)
+                    }
+                }
                 Hairline()
                 Row(title: samples.count == 1 ? "1 example saved" : "\(samples.count) examples saved", detail: message.isEmpty ? nil : message) {
                     Button("Add From a Text File…") { addFile() }.buttonStyle(.quiet)
@@ -495,6 +540,27 @@ struct WritingSettingsTab: View {
         .task(id: controller.sampleCount) { samples = await controller.writing.all() }
     }
 
+    /// Installed apps people often write in, plus any app already ticked from the menu bar.
+    private var learnChoices: [(bundleID: String, name: String)] {
+        let installed = AppNames.learnCandidates.filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleID) != nil }
+        let others = settings.learnBundleIDs.filter { id in !installed.contains { $0.bundleID == id } }.sorted()
+        return installed + others.map { ($0, AppNames.display($0)) }
+    }
+
+    private func learnToggle(_ id: String, _ name: String) -> some View {
+        let on = Binding(get: { settings.learnBundleIDs.contains(id) },
+                         set: { if $0 { settings.learnBundleIDs.insert(id) } else { settings.learnBundleIDs.remove(id) } })
+        return Toggle(isOn: on) {
+            HStack(spacing: 8) {
+                if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 20, height: 20)
+                }
+                Text(name).font(.system(size: 13)).foregroundStyle(Theme.ink)
+            }
+        }
+        .toggleStyle(.checkbox).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func save() {
         about = String(about.prefix(SettingsStore.maxAboutLength))
         settings.aboutWriter = about
@@ -535,6 +601,13 @@ enum AppNames {
         ("com.meta.endo", "Muse"), ("com.google.GeminiMacOS", "Gemini"),
         ("com.anthropic.claudefordesktop", "Claude"), ("com.openai.codex", "ChatGPT")
     ]
+    /// Offered under Your Writing when installed. Anything else can be added from the menu bar.
+    static let learnCandidates: [(bundleID: String, name: String)] = known + [
+        ("com.apple.MobileSMS", "Messages"), ("com.apple.mail", "Mail"), ("com.apple.Notes", "Notes"),
+        ("com.tinyspeck.slackmacgap", "Slack"), ("net.whatsapp.WhatsApp", "WhatsApp"), ("com.hnc.Discord", "Discord"),
+        ("ru.keepcoder.Telegram", "Telegram"), ("org.whispersystems.signal-desktop", "Signal")
+    ]
+
     static func display(_ id: String) -> String {
         if id == "local.keraliss.Ghostwriter" { return "Ghostwriter" }
         if let name = known.first(where: { $0.bundleID == id })?.name { return name }

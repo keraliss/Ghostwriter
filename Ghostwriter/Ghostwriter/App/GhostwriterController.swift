@@ -70,7 +70,7 @@ public final class GhostwriterController: ObservableObject {
     // MARK: - Learning
 
     private func learn(from context: VerifiedFieldContext, accepted: Bool = false) {
-        guard settings.learnsWriting, context.writeMethod.isLive else { return }
+        guard settings.learnsFrom(context.snapshot.appBundleID), context.writeMethod.isLive else { return }
         let now = context.snapshot
         if now.isCollapsed && now.isAtEnd {
             keep(recorder.observe(field: now.field, app: now.appBundleID, prefix: now.prefix,
@@ -81,7 +81,8 @@ public final class GhostwriterController: ObservableObject {
     }
 
     private func keep(_ sample: WritingSample?) {
-        guard var sample else { return }
+        // Checked again here: the app may have been unticked while the draft was open.
+        guard var sample, settings.learnsFrom(sample.appBundleID) else { return }
         Task {
             // The model copies its examples, so they must not contain the mistakes.
             sample.text = await cleaned(sample.text)
@@ -338,7 +339,8 @@ public final class GhostwriterController: ObservableObject {
                 self.shortcutTap?.updateMappings(self.settings.keyMappingConfig)
                 self.stateMachine.updateConfig(self.settings.completionConfig)
             case .writing:
-                if !self.settings.learnsWriting { self.recorder = DraftRecorder() }
+                // Which apps it learns from may have changed, so an open draft is dropped, not saved.
+                self.recorder = DraftRecorder()
                 Task { await self.refreshBackground() }
             case .model:
                 Task { await self.switchModel(to: self.settings.selectedModelID) }
@@ -449,6 +451,22 @@ public final class GhostwriterController: ObservableObject {
         Task {
             self.metricsSnapshot = await metrics.currentSnapshot()
         }
+    }
+
+    /// Deletes everything Ghostwriter saved about the user: examples, statistics, phrases,
+    /// notes about them and ignored words. Model files stay, they hold nothing personal.
+    public func deleteEverything() async {
+        recorder = DraftRecorder()
+        try? await writing.removeAll()
+        try? await usage.removeAll()
+        try? await phraseStore.forgetAll()
+        await metrics.reset()
+        metricsSnapshot = await metrics.currentSnapshot()
+        settings.aboutWriter = SettingsStore.defaultAbout
+        settings.ignoredWords = []
+        sampleCount = 0
+        lastStatusNote = "Everything Ghostwriter saved was deleted."
+        await refreshBackground()
     }
 
     public func forgetVocabulary() {
