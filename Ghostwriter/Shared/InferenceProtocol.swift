@@ -169,7 +169,7 @@ public struct GWModelLock: Codable, Sendable, Equatable {
 }
 
 extension GWModelLock {
-    static let modelIDs: Set<String> = ["qwen", "gemma"]
+    static let modelIDs: Set<String> = ["qwen", "gemma", "smollm"]
 
     static func bundled(_ id: String, in bundle: Bundle = .main) throws -> GWModelLock {
         guard modelIDs.contains(id), let url = bundle.url(forResource: "\(id).lock", withExtension: "json") else {

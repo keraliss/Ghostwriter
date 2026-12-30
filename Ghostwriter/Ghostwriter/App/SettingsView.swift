@@ -101,7 +101,7 @@ struct GeneralSettingsTab: View {
                     .foregroundStyle(dashboard.verified ? Theme.good : dashboard.checking ? Theme.soft : Theme.warn).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(dashboard.modelState).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink)
-                    Note(settings.selectedModelID == "gemma" ? "gemma-4-E2B-Q4_K_M.gguf, 3.4 GB" : "Qwen3-0.6B-Base-Q4_K_M.gguf, 378 MB")
+                    Note(["gemma": "gemma-4-E2B-Q4_K_M.gguf, 3.4 GB", "smollm": "smollm2-135m-Q4_K_M.gguf, 105 MB"][settings.selectedModelID] ?? "Qwen3-0.6B-Base-Q4_K_M.gguf, 378 MB")
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Button(dashboard.verified ? "Replace…" : "Choose File…") { importModel() }.buttonStyle(.quiet).disabled(importing)
             }.padding(.horizontal, 18).padding(.vertical, 12).surface()

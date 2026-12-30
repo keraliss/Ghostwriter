@@ -18,6 +18,7 @@
 		2945D4C14603357F1C2DFB45 /* GWEngine.mm in Sources */ = {isa = PBXBuildFile; fileRef = 0A554C213F2B925A1D86DC3D /* GWEngine.mm */; };
 		299E2995988E55D2C9618E21 /* PhraseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99942222B0E9A585C85F698E /* PhraseStore.swift */; };
 		29B231BBFEC03A3FA6C5C313 /* CommitterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED48AA7437D52D0F0A2D0839 /* CommitterTests.swift */; };
+		2D11AA4E067DD39009CB7988 /* smollm.lock.json in Resources */ = {isa = PBXBuildFile; fileRef = 7441839F083F629786E6ECB2 /* smollm.lock.json */; };
 		2FF20BE8F42CC5B56C3BA131 /* libCompletionCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C34A5485958D8645C36E3E17 /* libCompletionCore.a */; };
 		36C7B1ADCB5CFBF318DE7A5F /* WritingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B776D7DE515121702E3640B7 /* WritingStore.swift */; };
 		3FE757D421C203696D8A1DD6 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 420C60AB29A02702B20FCA46 /* ApplicationServices.framework */; };
@@ -55,6 +56,7 @@
 		B0B94A2423A62EC046563D33 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8365AF498B5CE610E3BC860 /* Dashboard.swift */; };
 		B12AA292B0187C13540E0049 /* InferenceServiceDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1895851193C81229CD7CD3 /* InferenceServiceDelegate.swift */; };
 		BA085B6A488790005BD644CD /* DictationGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2755A926B1DE901F1B065E8 /* DictationGuard.swift */; };
+		BD644403C44ED9A5E39F83B6 /* smollm.lock.json in Resources */ = {isa = PBXBuildFile; fileRef = 7441839F083F629786E6ECB2 /* smollm.lock.json */; };
 		C09DBD5A4124415E338E5C1E /* ModelVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C67BF032E263BF7CC8FCCD /* ModelVerifier.swift */; };
 		C531B53B288AE42CB0897C50 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 249E02CC862B75C71899D607 /* CoreGraphics.framework */; };
 		C87B522EC0B37D2BF942534F /* FocusObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22AD97E4F7D85D5477C25A8 /* FocusObserver.swift */; };
@@ -142,6 +144,7 @@
 		58CF790BD5D5CC5D8B633FC1 /* GhostwriterController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GhostwriterController.swift; sourceTree = "<group>"; };
 		684749FC73D6BB8AD642B085 /* TextFix.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextFix.swift; sourceTree = "<group>"; };
 		6C7B0C5C320B5A7DD65804E1 /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		7441839F083F629786E6ECB2 /* smollm.lock.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = smollm.lock.json; sourceTree = "<group>"; };
 		74865C3C9743655A5BB57342 /* PreviewPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanel.swift; sourceTree = "<group>"; };
 		75FBECCE87FEA8FF5653F4CA /* Reducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reducer.swift; sourceTree = "<group>"; };
 		763AD0AB7B63D9E2E83BC4BF /* Committer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Committer.swift; sourceTree = "<group>"; };
@@ -388,6 +391,7 @@
 			children = (
 				EE12A2DC0B06F6E17A665FD8 /* gemma.lock.json */,
 				408C283E983DCB27C27F981D /* qwen.lock.json */,
+				7441839F083F629786E6ECB2 /* smollm.lock.json */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -549,6 +553,7 @@
 				7DF8240FE50CB9CD47235E2C /* MenuGhost.png in Resources */,
 				08726059289E88F7927D63D9 /* gemma.lock.json in Resources */,
 				CB9A4BD59F5B7D123C5E420E /* qwen.lock.json in Resources */,
+				2D11AA4E067DD39009CB7988 /* smollm.lock.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -558,6 +563,7 @@
 			files = (
 				E809C123548B2B4D6222A08E /* gemma.lock.json in Resources */,
 				51561BDD357537135E252F44 /* qwen.lock.json in Resources */,
+				BD644403C44ED9A5E39F83B6 /* smollm.lock.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
