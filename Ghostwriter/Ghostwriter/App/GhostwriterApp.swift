@@ -29,6 +29,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 MainActor.assumeIsolated { self?.controller.setSystemBlock(reason, active: blocked) }
             }
         }
+        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.controller.refreshAcceptedToday() }
+        }
         for (name, blocked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
             DistributedNotificationCenter.default().addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.controller.setSystemBlock("lock", active: blocked) }
@@ -104,7 +107,7 @@ struct GhostwriterApp: App {
                 }
             )
         } label: {
-            MenuIcon(controller: appDelegate.controller)
+            MenuIcon(controller: appDelegate.controller, settings: appDelegate.controller.settings)
         }
 
     }
@@ -112,6 +115,7 @@ struct GhostwriterApp: App {
 
 private struct MenuIcon: View {
     @ObservedObject var controller: GhostwriterController
+    @ObservedObject var settings: SettingsStore
     private static let mark: NSImage = {
         let image = NSImage(named: "MenuGhost") ?? NSImage(systemSymbolName: "text.cursor", accessibilityDescription: nil)!
         image.size = NSSize(width: 20, height: 20)
@@ -126,9 +130,13 @@ private struct MenuIcon: View {
     }()
     private var isOn: Bool { if case .active = controller.status { true } else { false } }
     var body: some View {
-        Image(nsImage: isOn ? Self.mark : Self.faded)
-            .accessibilityLabel(isOn ? "Ghostwriter" : "Ghostwriter, off")
-            .help(controller.lastStatusNote)
+        HStack {
+            Image(nsImage: isOn ? Self.mark : Self.faded).accessibilityLabel(isOn ? "Ghostwriter" : "Ghostwriter, off")
+            if settings.showsMenuCount, controller.acceptedToday > 0 {
+                Text("\(controller.acceptedToday)").monospacedDigit().accessibilityLabel("\(controller.acceptedToday) suggestions accepted today")
+            }
+        }
+        .help(controller.lastStatusNote)
     }
 }
 

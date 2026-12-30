@@ -25,6 +25,23 @@ struct DashboardTests {
         #expect(AppDelegate.needsWindow(.needsOnboarding) && AppDelegate.needsWindow(.permissionMissing("")))
     }
 
+    @Test("The menu bar count covers today only and follows new and deleted counts")
+    func menuCount() async throws {
+        let usage = UsageStore()
+        await usage.record(" yesterday", on: Date().addingTimeInterval(-86_400))
+        let controller = GhostwriterController(settings: makeStore(), writing: WritingStore(), usage: usage)
+        await controller.refreshAcceptedToday()
+        #expect(controller.acceptedToday == 0)
+        await usage.record(" one")
+        await usage.record(" two more words")
+        await controller.refreshAcceptedToday()
+        #expect(controller.acceptedToday == 2)
+        try await usage.removeAll()
+        controller.clearMetrics()
+        await wait(2) { controller.acceptedToday == 0 }
+        #expect(controller.acceptedToday == 0)
+    }
+
     @Test("A new user gets a general text about their writing, and an emptied one stays empty")
     func defaultAbout() throws {
         let name = "local.keraliss.Ghostwriter.about-tests"

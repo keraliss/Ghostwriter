@@ -85,6 +85,11 @@ public final class SettingsStore: ObservableObject {
         didSet { defaults.set(readsSurroundings, forKey: Keys.readsSurroundings); didUpdate?(.writing) }
     }
 
+    /// Today's accepted suggestions beside the menu bar icon.
+    @Published public var showsMenuCount: Bool {
+        didSet { defaults.set(showsMenuCount, forKey: Keys.showsMenuCount) }
+    }
+
     /// Off by default, because macOS may ask each time an app looks at the clipboard.
     @Published public var readsClipboard: Bool {
         didSet { defaults.set(readsClipboard, forKey: Keys.readsClipboard); didUpdate?(.writing) }
@@ -137,6 +142,7 @@ public final class SettingsStore: ObservableObject {
         static let fixesTypos = "gw.fixesTypos"
         static let readsSurroundings = "gw.readsSurroundings"
         static let readsClipboard = "gw.readsClipboard"
+        static let showsMenuCount = "gw.showsMenuCount"
         static let ignoredWords = "gw.ignoredWords"
     }
 
@@ -192,6 +198,7 @@ public final class SettingsStore: ObservableObject {
         self.learnsWriting = defaults.object(forKey: Keys.learnsWriting) as? Bool ?? true
         self.readsSurroundings = defaults.object(forKey: Keys.readsSurroundings) as? Bool ?? true
         self.readsClipboard = defaults.bool(forKey: Keys.readsClipboard)
+        self.showsMenuCount = defaults.object(forKey: Keys.showsMenuCount) as? Bool ?? true
         self.fixesTypos = defaults.object(forKey: Keys.fixesTypos) as? Bool ?? true
         self.ignoredWords = Set(defaults.stringArray(forKey: Keys.ignoredWords) ?? [])
         self.aboutWriter = defaults.string(forKey: Keys.aboutWriter) ?? Self.defaultAbout
@@ -290,6 +297,7 @@ public final class SettingsStore: ObservableObject {
         confidenceThreshold = 0.0
         maxWords = 7
         selectedModelID = "qwen"
+        showsMenuCount = true
         setLaunchAtLogin(false)
     }
 
