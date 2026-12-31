@@ -84,7 +84,11 @@ struct FieldPolicyTests {
             (FieldMetadata(bundleID: "com.microsoft.VSCode", role: "AXTextArea"), .hardExcludedApp),
             (FieldMetadata(bundleID: "com.apple.TextEdit", windowTitle: "Sign In - Account", role: "AXTextArea"), .sensitiveWindowOrField),
             (FieldMetadata(bundleID: "com.apple.TextEdit", windowTitle: "Checkout Payment", role: "AXTextArea"), .sensitiveWindowOrField),
-            (FieldMetadata(bundleID: "com.google.Chrome", windowTitle: "Incognito", role: "AXTextArea"), .notInAllowlist),
+            (FieldMetadata(bundleID: "com.google.Chrome", windowTitle: "Incognito", role: "AXTextArea"), .sensitiveWindowOrField),
+            (FieldMetadata(bundleID: "com.jetbrains.intellij", role: "AXTextArea"), .hardExcludedApp),
+            (FieldMetadata(bundleID: "com.apple.systempreferences", role: "AXTextArea"), .hardExcludedApp),
+            (FieldMetadata(bundleID: "com.apple.Safari", role: "AXTextArea", identifier: "cc-number", isWeb: true), .sensitiveWindowOrField),
+            (FieldMetadata(bundleID: "com.google.Chrome", role: "AXTextArea", label: "Enter your verification code", isWeb: true), .sensitiveWindowOrField),
             (FieldMetadata(bundleID: "com.apple.TextEdit", role: "AXTextArea", isSecureInputEnabled: true), .secureEventInputActive),
             (FieldMetadata(bundleID: "com.apple.TextEdit", role: "AXTextArea", hasMarkedText: true), .compositionActive),
             (FieldMetadata(bundleID: "com.apple.TextEdit", role: "AXTextArea", inputSourceID: "com.apple.inputmethod.SCIM", isDirectInputSource: false), .unsupportedInputSource),
@@ -112,6 +116,36 @@ struct FieldPolicyTests {
         } else {
             Issue.record("Expected TextEdit AXTextArea to be allowed")
         }
+    }
+
+    @Test("Apps nobody listed are on, each with its own adapter")
+    func unlistedAppsAreOn() {
+        let policy = FieldPolicy()
+        for (id, web) in [("com.tinyspeck.slackmacgap", true), ("com.google.Chrome", true), ("com.apple.mail", false)] {
+            let meta = FieldMetadata(bundleID: id, windowTitle: "Draft", role: "AXTextArea", isWeb: web)
+            #expect(policy.evaluate(meta) == .allow(adapterClass: id))
+            #expect(policy.isAppOn(id))
+        }
+        #expect(!policy.isAppOn("com.apple.Terminal"))
+        #expect(!policy.isAppOn(""))
+        #expect(!FieldPolicy(disabledBundleIDs: ["com.apple.mail"]).isAppOn("com.apple.mail"))
+    }
+
+    @Test("Chromium apps are recognised from their bundle")
+    func recognisesChromiumApps() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        func app(_ name: String, _ helper: String) throws -> URL {
+            let url = root.appendingPathComponent("\(name).app")
+            let dir = url.appendingPathComponent("Contents/Frameworks/\(helper)")
+            try FileManager.default.createDirectory(at: dir.deletingLastPathComponent(), withIntermediateDirectories: true)
+            FileManager.default.createFile(atPath: dir.path, contents: Data())
+            return url
+        }
+        #expect(FocusObserver.chromiumKind(try app("Chat", "Codex Framework.framework/Versions/159/Helpers/browser_crashpad_handler")) == .browser)
+        #expect(FocusObserver.chromiumKind(try app("Slack", "Electron Framework.framework/Helpers/chrome_crashpad_handler")) == .electron)
+        #expect(FocusObserver.chromiumKind(try app("Notes", "Sparkle.framework/Versions/B/Sparkle")) == nil)
+        #expect(FocusObserver.chromiumKind(nil) == nil)
     }
 
     @Test("Per-app user disable blocks reads immediately")

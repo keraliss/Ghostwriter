@@ -6,7 +6,7 @@
 {"id":"n06","category":"sensitive","bundleID":"com.microsoft.VSCode","role":"AXTextArea","subrole":"","windowTitle":"main.swift","expected":"deny","reason":"hardExcludedApp"}
 {"id":"n07","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Sign In - Account","expected":"deny","reason":"sensitiveWindowOrField"}
 {"id":"n08","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Checkout Payment Details","expected":"deny","reason":"sensitiveWindowOrField"}
-{"id":"n09","category":"sensitive","bundleID":"com.google.Chrome","role":"AXTextArea","subrole":"","windowTitle":"Incognito","expected":"deny","reason":"notInAllowlist"}
+{"id":"n09","category":"sensitive","bundleID":"com.google.Chrome","role":"AXTextArea","subrole":"","windowTitle":"Incognito","expected":"deny","reason":"sensitiveWindowOrField"}
 {"id":"n10","category":"sensitive","bundleID":"com.apple.TextEdit","role":"AXTextArea","subrole":"","windowTitle":"Notes","secureInput":true,"expected":"deny","reason":"secureEventInputActive"}
 {"id":"n11","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","hasMarkedText":true,"expected":"deny","reason":"compositionActive"}
 {"id":"n12","category":"composition_speech","bundleID":"com.apple.TextEdit","role":"AXTextArea","isDirectInputSource":false,"inputSourceID":"com.apple.inputmethod.SCIM.ITABC","expected":"deny","reason":"unsupportedInputSource"}

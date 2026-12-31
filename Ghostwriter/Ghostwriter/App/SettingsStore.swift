@@ -10,7 +10,7 @@ import ServiceManagement
 /// - No per-app overrides by default
 @MainActor
 public final class SettingsStore: ObservableObject {
-    public static let currentSchemaVersion = 2
+    public static let currentSchemaVersion = 3
 
     /// Reserved system keycodes that cannot be bound as single-key acceptance shortcuts.
     public static let reservedKeyCodes: Set<UInt16> = [
@@ -35,16 +35,13 @@ public final class SettingsStore: ObservableObject {
         didSet { defaults.set(isPaused, forKey: Keys.isPaused); didUpdate?(.runtime) }
     }
 
-    @Published public var allowedBundleIDs: Set<String> {
-        didSet { defaults.set(Array(allowedBundleIDs).sorted(), forKey: Keys.allowedBundleIDs); didUpdate?(.runtime) }
-    }
-
     @Published public var disabledBundleIDs: Set<String> {
         didSet { defaults.set(Array(disabledBundleIDs).sorted(), forKey: Keys.disabledBundleIDs); didUpdate?(.runtime) }
     }
 
-    @Published public var enableUnverifiedBrowsers: Bool {
-        didSet { defaults.set(enableUnverifiedBrowsers, forKey: Keys.enableUnverifiedBrowsers) }
+    /// Apps where the start hotkey was pressed. They are asked to switch accessibility on each time.
+    @Published public var wakeBundleIDs: Set<String> {
+        didSet { defaults.set(Array(wakeBundleIDs).sorted(), forKey: Keys.wakeBundleIDs); didUpdate?(.runtime) }
     }
 
     @Published public var wordAcceptKeyCode: UInt16 {
@@ -75,9 +72,19 @@ public final class SettingsStore: ObservableObject {
         didSet { defaults.set(selectedModelID, forKey: Keys.selectedModelID); didUpdate?(.model) }
     }
 
-    /// Saves finished drafts from allowed apps on this Mac and shows them to the model as examples.
+    /// Saves finished drafts on this Mac and shows them to the model as examples. Only in the
+    /// apps below, or everywhere if the user chose that.
     @Published public var learnsWriting: Bool {
         didSet { defaults.set(learnsWriting, forKey: Keys.learnsWriting); didUpdate?(.writing) }
+    }
+
+    /// Off by default: suggestions work everywhere, learning only where the user ticked an app.
+    @Published public var learnsEverywhere: Bool {
+        didSet { defaults.set(learnsEverywhere, forKey: Keys.learnsEverywhere); didUpdate?(.writing) }
+    }
+
+    @Published public var learnBundleIDs: Set<String> {
+        didSet { defaults.set(Array(learnBundleIDs).sorted(), forKey: Keys.learnBundleIDs); didUpdate?(.writing) }
     }
 
     /// Shows the model the text above the text box, such as the message being answered.
@@ -127,9 +134,8 @@ public final class SettingsStore: ObservableObject {
         static let schemaVersion = "gw.schemaVersion"
         static let onboardingCompleted = "gw.onboardingCompleted"
         static let isPaused = "gw.isPaused"
-        static let allowedBundleIDs = "gw.allowedBundleIDs"
         static let disabledBundleIDs = "gw.disabledBundleIDs"
-        static let enableUnverifiedBrowsers = "gw.enableUnverifiedBrowsers"
+        static let wakeBundleIDs = "gw.wakeBundleIDs"
         static let wordAcceptKeyCode = "gw.wordAcceptKeyCode"
         static let fullAcceptKeyCode = "gw.fullAcceptKeyCode"
         static let enableOptionTabBypass = "gw.enableOptionTabBypass"
@@ -138,6 +144,8 @@ public final class SettingsStore: ObservableObject {
         static let maxWords = "gw.maxWords"
         static let selectedModelID = "gw.selectedDebugModelID"
         static let learnsWriting = "gw.learnsWriting"
+        static let learnsEverywhere = "gw.learnsEverywhere"
+        static let learnBundleIDs = "gw.learnBundleIDs"
         static let aboutWriter = "gw.aboutWriter"
         static let fixesTypos = "gw.fixesTypos"
         static let readsSurroundings = "gw.readsSurroundings"
@@ -152,6 +160,11 @@ public final class SettingsStore: ObservableObject {
         if storedVersion != Self.currentSchemaVersion {
             defaults.set(Self.currentSchemaVersion, forKey: Keys.schemaVersion)
         }
+        // Version 3 turned every app on. The old allow list and browser switch mean nothing now.
+        if storedVersion < 3 {
+            defaults.removeObject(forKey: "gw.allowedBundleIDs")
+            defaults.removeObject(forKey: "gw.enableUnverifiedBrowsers")
+        }
 
         self.onboardingCompleted = defaults.bool(forKey: Keys.onboardingCompleted)
         // Conservative default: paused until onboarding completes.
@@ -161,20 +174,12 @@ public final class SettingsStore: ObservableObject {
             self.isPaused = defaults.bool(forKey: Keys.isPaused)
         }
 
-        if let savedAllowed = defaults.stringArray(forKey: Keys.allowedBundleIDs) {
-            self.allowedBundleIDs = storedVersion < 2 ? Set(savedAllowed).intersection(FieldPolicy.defaultAllowlist) : Set(savedAllowed)
-
-        } else {
-            self.allowedBundleIDs = FieldPolicy.defaultAllowlist
-        }
-
+        self.wakeBundleIDs = Set(defaults.stringArray(forKey: Keys.wakeBundleIDs) ?? [])
         if let savedDisabled = defaults.stringArray(forKey: Keys.disabledBundleIDs) {
             self.disabledBundleIDs = Set(savedDisabled)
         } else {
             self.disabledBundleIDs = []
         }
-
-        self.enableUnverifiedBrowsers = defaults.bool(forKey: Keys.enableUnverifiedBrowsers)
 
         let wCode = defaults.object(forKey: Keys.wordAcceptKeyCode) as? Int ?? 48
         let fCode = defaults.object(forKey: Keys.fullAcceptKeyCode) as? Int ?? 50
@@ -196,6 +201,8 @@ public final class SettingsStore: ObservableObject {
         let mw = defaults.object(forKey: Keys.maxWords) as? Int ?? 7
         self.maxWords = max(1, min(7, mw))
         self.learnsWriting = defaults.object(forKey: Keys.learnsWriting) as? Bool ?? true
+        self.learnsEverywhere = defaults.bool(forKey: Keys.learnsEverywhere)
+        self.learnBundleIDs = Set(defaults.stringArray(forKey: Keys.learnBundleIDs) ?? [])
         self.readsSurroundings = defaults.object(forKey: Keys.readsSurroundings) as? Bool ?? true
         self.readsClipboard = defaults.bool(forKey: Keys.readsClipboard)
         self.showsMenuCount = defaults.object(forKey: Keys.showsMenuCount) as? Bool ?? true
@@ -210,7 +217,6 @@ public final class SettingsStore: ObservableObject {
         #endif
 
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)
-        defaults.set(Array(allowedBundleIDs), forKey: Keys.allowedBundleIDs)
     }
 
     public var keyMappingConfig: KeyMappingConfig {
@@ -233,11 +239,27 @@ public final class SettingsStore: ObservableObject {
     }
 
     public var fieldPolicy: FieldPolicy {
-        FieldPolicy(
-            allowedBundleIDs: allowedBundleIDs,
-            disabledBundleIDs: disabledBundleIDs,
-            enableUnverifiedBrowsers: enableUnverifiedBrowsers
-        )
+        FieldPolicy(disabledBundleIDs: disabledBundleIDs, wakeBundleIDs: wakeBundleIDs)
+    }
+
+    /// Every app is on unless switched off here or always excluded.
+    public func isAppOn(_ bundleID: String) -> Bool {
+        fieldPolicy.isAppOn(bundleID)
+    }
+
+    /// Whether a finished draft in this app may be saved.
+    public func learnsFrom(_ bundleID: String) -> Bool {
+        learnsWriting && !bundleID.isEmpty && (learnsEverywhere || learnBundleIDs.contains(bundleID))
+    }
+
+    /// Setup counts this as done once the user picked apps, chose everywhere, or switched learning off.
+    public var hasChosenLearning: Bool {
+        !learnsWriting || learnsEverywhere || !learnBundleIDs.isEmpty
+    }
+
+    /// Apps the user may switch on or off. Always-excluded apps and Ghostwriter itself are not.
+    public func canToggle(_ bundleID: String) -> Bool {
+        !bundleID.isEmpty && !FieldPolicy.isHardExcluded(bundleID) && bundleID != Bundle.main.bundleIdentifier
     }
 
     public func setWordAcceptKeyCode(_ code: UInt16) -> String? {
@@ -287,9 +309,9 @@ public final class SettingsStore: ObservableObject {
     }
 
     public func restoreDefaults() {
-        allowedBundleIDs = FieldPolicy.defaultAllowlist
         disabledBundleIDs = []
-        enableUnverifiedBrowsers = false
+        learnsEverywhere = false
+        wakeBundleIDs = []
         wordAcceptKeyCode = 48
         fullAcceptKeyCode = 50
         enableOptionTabBypass = true

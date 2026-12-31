@@ -73,7 +73,6 @@ public enum FieldPolicyDecision: Sendable, Equatable {
 
 public enum FieldDenialReason: String, Error, Sendable, Equatable {
     case hardExcludedApp
-    case notInAllowlist
     case appDisabledByUser
     case secureEventInputActive
     case secureTextField
@@ -87,10 +86,11 @@ public enum FieldDenialReason: String, Error, Sendable, Equatable {
 
 /// Evaluates whether Ghostwriter is allowed to READ text from a focused element.
 /// Safety checks run strictly in order BEFORE any AX text query is issued.
+/// Every app is on unless the user switched it off or it is always excluded below.
 public struct FieldPolicy: Sendable {
-    public var allowedBundleIDs: Set<String>
     public var disabledBundleIDs: Set<String>
-    public var enableUnverifiedBrowsers: Bool
+    /// Apps where the user pressed the start hotkey. Asked to switch accessibility on every time, whatever they are built with.
+    public var wakeBundleIDs: Set<String>
 
     /// Applications that are ALWAYS excluded by default for security and ergonomics:
     /// password managers, system security dialogs, terminals, and code editors.
@@ -111,30 +111,30 @@ public struct FieldPolicy: Sendable {
         "com.microsoft.VSCodeInsiders",
         "com.todesktop.230313mzl4w4u92", // Cursor
         "com.apple.dt.Xcode",
-        "org.keepassxc.keepassxc"
+        "org.keepassxc.keepassxc",
+        "com.github.wez.wezterm",
+        "co.zeit.hyper",
+        "dev.zed.Zed",
+        "com.sublimetext.4",
+        "com.exafunction.windsurf",
+        "com.apple.systempreferences"
     ]
 
-    /// Default conservative allowlist of verified / priority surfaces.
-    public static let defaultAllowlist: Set<String> = [
-        "local.keraliss.Ghostwriter",
-        "com.apple.TextEdit"
-    ]
+    /// JetBrains IDEs share this prefix.
+    static let hardExcludedPrefixes = ["com.jetbrains."]
 
-    public static let browserBundleIDs: Set<String> = [
-        "com.google.Chrome",
-        "com.apple.Safari",
-        "org.mozilla.firefox",
-        "company.thebrowser.Browser"
-    ]
+    public static func isHardExcluded(_ bundleID: String) -> Bool {
+        hardExcludedBundleIDs.contains(bundleID) || hardExcludedPrefixes.contains { bundleID.hasPrefix($0) }
+    }
 
-    public init(
-        allowedBundleIDs: Set<String> = FieldPolicy.defaultAllowlist,
-        disabledBundleIDs: Set<String> = [],
-        enableUnverifiedBrowsers: Bool = false
-    ) {
-        self.allowedBundleIDs = allowedBundleIDs
+    public init(disabledBundleIDs: Set<String> = [], wakeBundleIDs: Set<String> = []) {
         self.disabledBundleIDs = disabledBundleIDs
-        self.enableUnverifiedBrowsers = enableUnverifiedBrowsers
+        self.wakeBundleIDs = wakeBundleIDs
+    }
+
+    /// Whether Ghostwriter watches this app at all. Fields are still checked one by one.
+    public func isAppOn(_ bundleID: String) -> Bool {
+        !bundleID.isEmpty && !Self.isHardExcluded(bundleID) && !disabledBundleIDs.contains(bundleID)
     }
 
     public func evaluate(_ meta: FieldMetadata) -> FieldPolicyDecision {
@@ -144,7 +144,7 @@ public struct FieldPolicy: Sendable {
         }
 
         // 2. Hard-excluded apps (password managers, terminals, code editors)
-        if Self.hardExcludedBundleIDs.contains(meta.bundleID) {
+        if Self.isHardExcluded(meta.bundleID) {
             return .deny(reason: .hardExcludedApp)
         }
 
@@ -153,17 +153,7 @@ public struct FieldPolicy: Sendable {
             return .deny(reason: .appDisabledByUser)
         }
 
-        // 4. Browser surfaces remain off unless explicitly enabled and verified safe
-        if Self.browserBundleIDs.contains(meta.bundleID) {
-            return .deny(reason: .notInAllowlist)
-        }
-
-        // 5. Explicit allowlist check (bundle ID alone never authorizes a read — role & field checks follow)
-        guard allowedBundleIDs.contains(meta.bundleID) else {
-            return .deny(reason: .notInAllowlist)
-        }
-
-        // 6. Role & Subrole security checks (ALWAYS block secure text fields, even in Debug test window!)
+        // 4. Role & Subrole security checks (ALWAYS block secure text fields, even in Debug test window!)
         let role = meta.role
         let subrole = meta.subrole
         if role == "AXSecureTextField" || subrole == "AXSecureTextField" {
@@ -173,13 +163,14 @@ public struct FieldPolicy: Sendable {
             return .deny(reason: .sensitiveWindowOrField)
         }
 
-        // 7. Reject sensitive window titles and field identifiers (private browsing, login, payment, settings, search)
+        // 5. Reject sensitive window titles and field identifiers (private browsing, login, payment, settings, search)
         let combinedContext = "\(meta.windowTitle) \(meta.identifier) \(meta.roleDescription)".lowercased()
         let sensitiveKeywords = [
-            "password", "passcode", "sign in", "signin", "log in", "login",
-            "checkout", "payment", "credit card", "billing", "private browsing",
-            "incognito", "inprivate", "keychain", "one-time", "2fa", "two-factor",
-            "settings", "preferences", "search", "find"
+            "password", "passcode", "sign in", "signin", "sign up", "signup", "log in", "login",
+            "checkout", "payment", "credit card", "card number", "cardnumber", "cc-number", "cvv", "cvc",
+            "billing", "iban", "account number", "routing number", "social security",
+            "private browsing", "incognito", "inprivate", "keychain", "one-time", "otp", "2fa", "two-factor",
+            "verification code", "security code", "settings", "preferences", "search", "find"
         ]
         for keyword in sensitiveKeywords {
             if combinedContext.contains(keyword) {
@@ -188,17 +179,18 @@ public struct FieldPolicy: Sendable {
         }
 
         let label = meta.label.lowercased()
-        for keyword in ["password", "passcode", "one-time", "2fa", "two-factor", "credit card", "card number", "api key", "secret"]
+        for keyword in ["password", "passcode", "one-time", "2fa", "two-factor", "credit card", "card number", "cvv", "cvc",
+                        "security code", "verification code", "iban", "account number", "api key", "secret"]
         where label.contains(keyword) {
             return .deny(reason: .sensitiveWindowOrField)
         }
 
-        // 8. Editability & enabled state
+        // 6. Editability & enabled state
         guard meta.isEnabled && meta.isEditable else {
             return .deny(reason: .notEditable)
         }
 
-        // 9. Composition & input source safety
+        // 7. Composition & input source safety
         if meta.hasMarkedText {
             return .deny(reason: .compositionActive)
         }
@@ -206,14 +198,13 @@ public struct FieldPolicy: Sendable {
             return .deny(reason: .unsupportedInputSource)
         }
 
-        // 10. Verified plain editable roles only
+        // 8. Verified plain editable roles only
         let allowedRoles: Set<String> = ["AXTextArea", "AXTextField"]
         guard allowedRoles.contains(role) else {
             return .deny(reason: .unsupportedRole)
         }
 
-        // Step 5 already required the user to switch this app on. Few apps name their
-        // composer, so any multi-line text area counts, except terminals and code editors.
+        // Few apps name their composer, so any multi-line text area counts, except terminals and code editors.
         guard role == "AXTextArea", !meta.isCodeOrTerminal else {
             return .deny(reason: .unknownSurface)
         }
@@ -235,7 +226,8 @@ public struct FieldPolicy: Sendable {
         case "com.openai.codex":
             adapterClass = "ChatGPTComposer"
         default:
-            return .deny(reason: .unknownSurface)
+            // Per app, so trouble in one app suspends only that app.
+            adapterClass = meta.bundleID
         }
 
         return .allow(adapterClass: adapterClass)

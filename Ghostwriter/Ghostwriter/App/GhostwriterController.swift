@@ -72,7 +72,7 @@ public final class GhostwriterController: ObservableObject {
     // MARK: - Learning
 
     private func learn(from context: VerifiedFieldContext, accepted: Bool = false) {
-        guard settings.learnsWriting, context.writeMethod.isLive else { return }
+        guard settings.learnsFrom(context.snapshot.appBundleID), context.writeMethod.isLive else { return }
         let now = context.snapshot
         if now.isCollapsed && now.isAtEnd {
             keep(recorder.observe(field: now.field, app: now.appBundleID, prefix: now.prefix,
@@ -83,7 +83,8 @@ public final class GhostwriterController: ObservableObject {
     }
 
     private func keep(_ sample: WritingSample?) {
-        guard var sample else { return }
+        // Checked again here: the app may have been unticked while the draft was open.
+        guard var sample, settings.learnsFrom(sample.appBundleID) else { return }
         Task {
             // The model copies its examples, so they must not contain the mistakes.
             sample.text = await cleaned(sample.text)
@@ -346,7 +347,8 @@ public final class GhostwriterController: ObservableObject {
                 self.shortcutTap?.updateMappings(self.settings.keyMappingConfig)
                 self.stateMachine.updateConfig(self.settings.completionConfig)
             case .writing:
-                if !self.settings.learnsWriting { self.recorder = DraftRecorder() }
+                // Which apps it learns from may have changed, so an open draft is dropped, not saved.
+                self.recorder = DraftRecorder()
                 Task { await self.refreshBackground() }
             case .model:
                 Task { await self.switchModel(to: self.settings.selectedModelID) }
@@ -419,6 +421,28 @@ public final class GhostwriterController: ObservableObject {
         refreshRuntimeState()
     }
 
+    /// The start hotkey. Switches the app on if needed, asks it to show its text boxes and
+    /// remembers it, so the next launch asks again without the hotkey.
+    func startInFrontmostApp() {
+        guard !NSApp.isActive, let app = NSWorkspace.shared.frontmostApplication,
+              let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier else { return }
+        let name = AppNames.display(id)
+        guard !FieldPolicy.isHardExcluded(id) else {
+            NSSound.beep()
+            lastStatusNote = "Always off in \(name)."
+            return
+        }
+        suspendedAdapters.remove(id)
+        if settings.disabledBundleIDs.contains(id) || !settings.wakeBundleIDs.contains(id) {
+            // Each change restarts monitoring, and the new observer asks the app on attach.
+            settings.disabledBundleIDs.remove(id)
+            settings.wakeBundleIDs.insert(id)
+        } else {
+            focusObserver?.wake(app)
+        }
+        lastStatusNote = "Looking for the text box in \(name)."
+    }
+
     public func recoverSuspendedAdapter(_ adapterClass: String) {
         suspendedAdapters.remove(adapterClass)
         lastStatusNote = "Recovered adapter \(adapterClass)."
@@ -436,6 +460,22 @@ public final class GhostwriterController: ObservableObject {
         Task {
             self.metricsSnapshot = await metrics.currentSnapshot()
         }
+    }
+
+    /// Deletes everything Ghostwriter saved about the user: examples, statistics, phrases,
+    /// notes about them and ignored words. Model files stay, they hold nothing personal.
+    public func deleteEverything() async {
+        recorder = DraftRecorder()
+        try? await writing.removeAll()
+        try? await usage.removeAll()
+        try? await phraseStore.forgetAll()
+        await metrics.reset()
+        metricsSnapshot = await metrics.currentSnapshot()
+        settings.aboutWriter = SettingsStore.defaultAbout
+        settings.ignoredWords = []
+        sampleCount = 0
+        lastStatusNote = "Everything Ghostwriter saved was deleted."
+        await refreshBackground()
     }
 
     public func forgetVocabulary() {
@@ -478,7 +518,7 @@ public final class GhostwriterController: ObservableObject {
         case .notEditable: "Off here: this field does not accept text."
         case .compositionActive, .unsupportedInputSource: "Off here: switch to a standard layout such as ABC or U.S."
         case .unsupportedRole, .unknownSurface: "Off here: this text field is not supported."
-        case .hardExcludedApp, .notInAllowlist, .appDisabledByUser: "Off in this app."
+        case .hardExcludedApp, .appDisabledByUser: "Off in this app."
         }
     }
 
@@ -637,10 +677,10 @@ public final class GhostwriterController: ObservableObject {
             activeDebugTextView = nil
             if settings.disabledBundleIDs.contains(bundleID) {
                 lastStatusNote = "Disabled in this app."
-            } else if settings.allowedBundleIDs.contains(bundleID) {
-                lastStatusNote = "Waiting for an editable field."
+            } else if FieldPolicy.isHardExcluded(bundleID) {
+                lastStatusNote = "Always off in this app."
             } else {
-                lastStatusNote = "This app is outside the allowed list."
+                lastStatusNote = "Waiting for an editable field."
             }
             dictationGuard.resetForFocusChange(fieldID: stateMachine.currentField &+ 1)
             applyEffects(stateMachine.focusChanged())
@@ -753,8 +793,7 @@ public final class GhostwriterController: ObservableObject {
             applyEffects(effects)
 
         case .ordinaryKeyDown(let ts, let isDeleteOrNav):
-            guard !NSApp.isActive, settings.allowedBundleIDs.contains(frontmostBundleID),
-                  !settings.disabledBundleIDs.contains(frontmostBundleID) else { return }
+            guard !NSApp.isActive, settings.isAppOn(frontmostBundleID) else { return }
             inferenceTask?.cancel()
             debounceTask?.cancel()
             fixTask?.cancel()
@@ -777,6 +816,9 @@ public final class GhostwriterController: ObservableObject {
 
         case .fixRequested:
             fixDraft()
+
+        case .wakeRequested:
+            startInFrontmostApp()
 
         case .invalidate(let reason):
             fixTask?.cancel()

@@ -29,6 +29,8 @@ public enum TapEventSignal: Sendable {
     case invalidate(InvalidationReason)
     case tapDisabled(recovered: Bool)
     case fixRequested
+    /// Control + the full-accept key: look for the text box in the frontmost app now.
+    case wakeRequested
 }
 
 /// Session-level CGEventTap on its own dedicated run loop.
@@ -300,6 +302,14 @@ public final class ShortcutTap: @unchecked Sendable {
                 emitSignal(.invalidate(.manual))
                 return Unmanaged.passUnretained(event)
             }
+        }
+
+        if !isRepeat && keyCode == snapshot.mappings.fullAcceptKeyCode && activeMods == .maskControl {
+            snapshot.isActive = false
+            snapshot.suppressedKeyCode = keyCode
+            os_unfair_lock_unlock(&unfairLock)
+            emitSignal(.wakeRequested)
+            return nil
         }
 
         if snapshot.canFix && !isRepeat && !snapshot.isCommitting &&

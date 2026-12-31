@@ -173,11 +173,15 @@ struct MenuBarContentView: View {
             }
             .keyboardShortcut("p", modifiers: [.command, .option])
         }
-        if settings.allowedBundleIDs.contains(controller.frontmostBundleID),
-           controller.frontmostBundleID != Bundle.main.bundleIdentifier {
+        if settings.canToggle(controller.frontmostBundleID) {
             let id = controller.frontmostBundleID
             Button(settings.disabledBundleIDs.contains(id) ? "Enable in This App" : "Disable in This App") {
                 settings.toggleDisabled(bundleID: id)
+            }
+            if settings.learnsWriting && !settings.learnsEverywhere {
+                Button(settings.learnBundleIDs.contains(id) ? "Stop Learning From This App" : "Learn From This App") {
+                    if settings.learnBundleIDs.contains(id) { settings.learnBundleIDs.remove(id) } else { settings.learnBundleIDs.insert(id) }
+                }
             }
         }
 

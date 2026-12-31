@@ -280,7 +280,7 @@ private struct Overview: View {
 
     private var activeApps: [(bundleID: String, name: String, url: URL)] {
         AppNames.known.compactMap { app in
-            guard settings.allowedBundleIDs.contains(app.bundleID), !settings.disabledBundleIDs.contains(app.bundleID),
+            guard settings.isAppOn(app.bundleID),
                   let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) else { return nil }
             return (app.bundleID, app.name, url)
         }
@@ -319,12 +319,17 @@ private struct Overview: View {
     // MARK: Setup
 
     private var setup: some View {
-        Panel(title: "Set up in three steps") {
+        Panel(title: "Set up in four steps") {
             step(1, "Local model", state.modelState, done: state.verified) {
                 Button("Choose File…") { state.page = .general }.buttonStyle(.quiet).disabled(state.checking)
             }
             Hairline()
-            step(2, "Turn on Ghostwriter", "Starts in TextEdit. You can add other apps later.", done: turnedOn) {
+            step(2, "Choose where it learns", "Suggestions work in every app. Ghostwriter only learns from the apps you tick.",
+                 done: settings.hasChosenLearning) {
+                Button("Choose Apps") { state.page = .writing }.buttonStyle(.quiet)
+            }
+            Hairline()
+            step(3, "Turn on Ghostwriter", "Works in every app you type in. You can switch it off in any app.", done: turnedOn) {
                 Button("Turn On") {
                     settings.onboardingCompleted = true
                     settings.isPaused = false
@@ -332,7 +337,7 @@ private struct Overview: View {
                 }.buttonStyle(.primary)
             }
             Hairline()
-            step(3, trusted && turnedOn ? "Allow Input Monitoring" : "Allow Accessibility",
+            step(4, trusted && turnedOn ? "Allow Input Monitoring" : "Allow Accessibility",
                  "Switch on Ghostwriter in System Settings. This page updates by itself. If nothing changes, quit and reopen Ghostwriter.",
                  done: trusted && !turnedOn) {
                 HStack(spacing: 8) {
@@ -462,7 +467,7 @@ private struct Overview: View {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: app.url.path)).resizable().frame(width: 31, height: 31)
                     }.buttonStyle(.plain).help("Open \(app.name)").accessibilityLabel("Open \(app.name)")
                 }
-                if activeApps.isEmpty { Note("No apps are switched on.") }
+                if activeApps.isEmpty { Note("Every app you type in, except the ones you switch off.") }
             }.frame(height: 46)
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(20).surface()
     }
